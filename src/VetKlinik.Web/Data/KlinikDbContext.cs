@@ -35,5 +35,26 @@ public class KlinikDbContext : DbContext
             .HasForeignKey<MuayeneNotu>(m => m.RandevuId);
 
         modelBuilder.Entity<Hizmet>().Property(h => h.Fiyat).HasPrecision(10, 2);
+
+        // Seed verisi: HasData kullanirken Id'ler elle verilir
+        modelBuilder.Entity<Klinik>().HasData(
+            new Klinik { Id = 1, Ad = "Pati Veteriner Kliniği", Adres = "Serdivan, Sakarya", Telefon = "0264 000 00 00" }
+        );
+
+        modelBuilder.Entity<Veteriner>().HasData(
+            new Veteriner { Id = 1, AdSoyad = "Dr. Ayşe Yılmaz", Uzmanlik = "Kedi ve köpek hastalıkları", KlinikId = 1 },
+            new Veteriner { Id = 2, AdSoyad = "Dr. Mehmet Kaya", Uzmanlik = "Cerrahi", KlinikId = 1 }
+        );
+
+        modelBuilder.Entity<Hizmet>().HasData(
+            new Hizmet { Id = 1, Ad = "Genel muayene", SureDakika = 30, Fiyat = 400m, KlinikId = 1 },
+            new Hizmet { Id = 2, Ad = "Aşı uygulaması", SureDakika = 15, Fiyat = 250m, KlinikId = 1 },
+            new Hizmet { Id = 3, Ad = "Tırnak ve tüy bakımı", SureDakika = 45, Fiyat = 300m, KlinikId = 1 }
+        );
+
+        modelBuilder.Entity<MusaitlikSaati>().HasData(
+            new MusaitlikSaati { Id = 1, VeterinerId = 1, Gun = DayOfWeek.Monday, Baslangic = new TimeSpan(9, 0, 0), Bitis = new TimeSpan(17, 0, 0) },
+            new MusaitlikSaati { Id = 2, VeterinerId = 2, Gun = DayOfWeek.Tuesday, Baslangic = new TimeSpan(10, 0, 0), Bitis = new TimeSpan(18, 0, 0) }
+        );
     }
 }

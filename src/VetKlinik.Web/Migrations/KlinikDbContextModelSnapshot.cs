@@ -102,6 +102,32 @@ namespace VetKlinik.Web.Migrations
                     b.HasIndex("KlinikId");
 
                     b.ToTable("Hizmetler");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "Genel muayene",
+                            Fiyat = 400m,
+                            KlinikId = 1,
+                            SureDakika = 30
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ad = "Aşı uygulaması",
+                            Fiyat = 250m,
+                            KlinikId = 1,
+                            SureDakika = 15
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ad = "Tırnak ve tüy bakımı",
+                            Fiyat = 300m,
+                            KlinikId = 1,
+                            SureDakika = 45
+                        });
                 });
 
             modelBuilder.Entity("VetKlinik.Web.Models.Klinik", b =>
@@ -125,6 +151,15 @@ namespace VetKlinik.Web.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Klinikler");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "Pati Veteriner Kliniği",
+                            Adres = "Serdivan, Sakarya",
+                            Telefon = "0264 000 00 00"
+                        });
                 });
 
             modelBuilder.Entity("VetKlinik.Web.Models.MuayeneNotu", b =>
@@ -174,6 +209,24 @@ namespace VetKlinik.Web.Migrations
                     b.HasIndex("VeterinerId");
 
                     b.ToTable("MusaitlikSaatleri");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Baslangic = new TimeSpan(0, 9, 0, 0, 0),
+                            Bitis = new TimeSpan(0, 17, 0, 0, 0),
+                            Gun = 1,
+                            VeterinerId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Baslangic = new TimeSpan(0, 10, 0, 0, 0),
+                            Bitis = new TimeSpan(0, 18, 0, 0, 0),
+                            Gun = 2,
+                            VeterinerId = 2
+                        });
                 });
 
             modelBuilder.Entity("VetKlinik.Web.Models.Randevu", b =>
@@ -262,6 +315,22 @@ namespace VetKlinik.Web.Migrations
                     b.HasIndex("KlinikId");
 
                     b.ToTable("Veterinerler");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AdSoyad = "Dr. Ayşe Yılmaz",
+                            KlinikId = 1,
+                            Uzmanlik = "Kedi ve köpek hastalıkları"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AdSoyad = "Dr. Mehmet Kaya",
+                            KlinikId = 1,
+                            Uzmanlik = "Cerrahi"
+                        });
                 });
 
             modelBuilder.Entity("VetKlinik.Web.Models.Asi", b =>
