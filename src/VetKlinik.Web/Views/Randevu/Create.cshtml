@@ -1,0 +1,80 @@
+@model VetKlinik.Web.ViewModels.RandevuOlusturViewModel
+@{
+    ViewData["Title"] = "Randevu al";
+}
+
+<h1 class="h3 mb-3">Randevu al</h1>
+
+<form asp-action="Create" method="post" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="HayvanId" class="form-label"></label>
+        <select asp-for="HayvanId" asp-items="(SelectList)ViewBag.Hayvanlar" class="form-select">
+            <option value="0">Seçin...</option>
+        </select>
+        <span asp-validation-for="HayvanId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="VeterinerId" class="form-label"></label>
+        <select asp-for="VeterinerId" asp-items="(SelectList)ViewBag.Veterinerler" class="form-select">
+            <option value="0">Seçin...</option>
+        </select>
+        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HizmetId" class="form-label"></label>
+        <select asp-for="HizmetId" asp-items="(SelectList)ViewBag.Hizmetler" class="form-select">
+            <option value="0">Seçin...</option>
+        </select>
+        <span asp-validation-for="HizmetId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Baslangic" class="form-label"></label>
+        <input asp-for="Baslangic" type="datetime-local" step="900" class="form-control" />
+        <span asp-validation-for="Baslangic" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <button type="button" id="musaitBtn" class="btn btn-outline-secondary btn-sm">Müsait saatleri göster</button>
+        <div id="saatler" class="mt-2 d-flex flex-wrap gap-2"></div>
+    </div>
+
+    <button type="submit" class="btn btn-success">Randevu al</button>
+    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <script>
+        // Veteriner, hizmet ve gün seçiliyse boş saatleri getirir; tıklanan saat forma yazılır
+        document.getElementById('musaitBtn').addEventListener('click', async function () {
+            var vet = document.getElementById('VeterinerId').value;
+            var hizmet = document.getElementById('HizmetId').value;
+            var giris = document.getElementById('Baslangic');
+            var kutu = document.getElementById('saatler');
+            kutu.innerHTML = '';
+            if (vet === '0' || hizmet === '0' || !giris.value) {
+                kutu.textContent = 'Önce veteriner, hizmet ve tarih seçin.';
+                return;
+            }
+            var tarih = giris.value.substring(0, 10);
+            var yanit = await fetch('/Randevu/MusaitSaatler?veterinerId=' + vet + '&hizmetId=' + hizmet + '&tarih=' + tarih);
+            var saatler = await yanit.json();
+            if (saatler.length === 0) {
+                kutu.textContent = 'Bu gün için müsait saat yok.';
+                return;
+            }
+            saatler.forEach(function (s) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'btn btn-outline-success btn-sm';
+                b.textContent = s.metin;
+                b.addEventListener('click', function () { giris.value = s.deger; });
+                kutu.appendChild(b);
+            });
+        });
+    </script>
+}

@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Services;
 
 // Formlardaki ondalık sayılar (4.2 gibi) tarayıcıdan nokta ile gelir.
 // Sunucunun bunları doğru okuması için sabit (invariant) kültür kullanılır.
@@ -14,6 +15,9 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<KlinikDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Varsayilan") ?? "Data Source=vetklinik.db"));
+
+// Is kurallari servis katmani (web ve ileride MCP ayni servisi kullanir)
+builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 
 // Identity: kullanici, sifre ve rol yonetimi. Odevdeki admin sifresi "sau" oldugu icin sifre kurallari gevsetildi.
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>

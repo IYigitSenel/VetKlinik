@@ -1,0 +1,58 @@
+@model IEnumerable<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+    var olusturabilir = User.IsInRole("Admin") || User.IsInRole("Uye");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Randevular</h1>
+    @if (olusturabilir)
+    {
+        <a asp-action="Create" class="btn btn-success">Randevu al</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz randevu yok.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Saat</th>
+                <th>Hayvan</th>
+                <th>Veteriner</th>
+                <th>Hizmet</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                var rozet = r.Durum switch
+                {
+                    RandevuDurumu.Onaylandi => "bg-success",
+                    RandevuDurumu.Reddedildi => "bg-danger",
+                    _ => "bg-warning text-dark"
+                };
+                var durumMetni = r.Durum switch
+                {
+                    RandevuDurumu.Onaylandi => "Onaylandı",
+                    RandevuDurumu.Reddedildi => "Reddedildi",
+                    _ => "Bekliyor"
+                };
+                <tr>
+                    <td>@r.Baslangic.ToString("dd.MM.yyyy")</td>
+                    <td>@r.Baslangic.ToString("HH:mm") - @r.Bitis.ToString("HH:mm")</td>
+                    <td>@r.Hayvan?.Ad</td>
+                    <td>@r.Veteriner?.AdSoyad</td>
+                    <td>@r.Hizmet?.Ad</td>
+                    <td><span class="badge @rozet">@durumMetni</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

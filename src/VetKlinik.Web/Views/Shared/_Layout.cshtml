@@ -16,14 +16,17 @@
                     <li class="nav-item"><a class="nav-link" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hayvanlar</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevular</a></li>
                 }
                 else if (User.IsInRole("Veteriner"))
                 {
                     <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hayvanlar</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevular</a></li>
                 }
                 else if (User.IsInRole("Uye"))
                 {
                     <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
                 }
             </ul>
             <ul class="navbar-nav ms-auto align-items-center">
