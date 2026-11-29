@@ -1,0 +1,27 @@
+@model Hizmet
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SureDakika" class="form-label"></label>
+    <input asp-for="SureDakika" class="form-control" />
+    <span asp-validation-for="SureDakika" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Fiyat" class="form-label"></label>
+    <input asp-for="Fiyat" class="form-control" step="0.01" />
+    <span asp-validation-for="Fiyat" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="KlinikId" class="form-label"></label>
+    <select asp-for="KlinikId" asp-items="(SelectList)ViewBag.Klinikler" class="form-select"></select>
+    <span asp-validation-for="KlinikId" class="text-danger"></span>
+</div>
+
+<button type="submit" class="btn btn-success">Kaydet</button>
+<a asp-action="Index" class="btn btn-link">Vazgeç</a>

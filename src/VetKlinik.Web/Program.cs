@@ -1,6 +1,12 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
+
+// Formlardaki ondalık sayılar (4.2 gibi) tarayıcıdan nokta ile gelir.
+// Sunucunun bunları doğru okuması için sabit (invariant) kültür kullanılır.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 

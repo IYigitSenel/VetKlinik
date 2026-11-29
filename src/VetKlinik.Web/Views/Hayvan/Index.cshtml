@@ -1,0 +1,65 @@
+@model IEnumerable<Hayvan>
+@{
+    ViewData["Title"] = "Hayvanlar";
+    var duzenleyebilir = User.IsInRole("Admin") || User.IsInRole("Uye");
+    var sahipGorsun = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@(sahipGorsun ? "Hayvanlar" : "Hayvanlarım")</h1>
+    @if (duzenleyebilir)
+    {
+        <a asp-action="Create" class="btn btn-success">Yeni hayvan</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı hayvan yok.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>Tür</th>
+                <th>Irk</th>
+                <th>Doğum tarihi</th>
+                <th>Kilo</th>
+                @if (sahipGorsun)
+                {
+                    <th>Sahip</th>
+                }
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr>
+                    <td>@h.Ad</td>
+                    <td>@h.Tur</td>
+                    <td>@h.Irk</td>
+                    <td>@h.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@h.Kilo kg</td>
+                    @if (sahipGorsun)
+                    {
+                        <td>@h.Sahip?.AdSoyad</td>
+                    }
+                    <td class="text-end">
+                        <a asp-controller="Asi" asp-action="Index" asp-route-hayvanId="@h.Id" class="btn btn-sm btn-outline-secondary">Aşılar</a>
+                        @if (duzenleyebilir)
+                        {
+                            <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Delete" asp-route-id="@h.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu hayvan silinsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

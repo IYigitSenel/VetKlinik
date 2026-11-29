@@ -1,0 +1,22 @@
+@model Asi
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="UygulamaTarihi" class="form-label"></label>
+    <input asp-for="UygulamaTarihi" class="form-control" />
+    <span asp-validation-for="UygulamaTarihi" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SonrakiTarih" class="form-label"></label>
+    <input asp-for="SonrakiTarih" class="form-control" />
+    <span asp-validation-for="SonrakiTarih" class="text-danger"></span>
+</div>
+
+<button type="submit" class="btn btn-success">Kaydet</button>
+<a asp-action="Index" asp-route-hayvanId="@Model.HayvanId" class="btn btn-link">Vazgeç</a>

@@ -1,0 +1,54 @@
+@model Hayvan
+@{
+    ViewData["Title"] = "Aşılar";
+    var duzenleyebilir = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.Ad - Aşı kayıtları</h1>
+    <div>
+        <a asp-controller="Hayvan" asp-action="Index" class="btn btn-outline-secondary">Hayvanlara dön</a>
+        @if (duzenleyebilir)
+        {
+            <a asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-success">Yeni aşı</a>
+        }
+    </div>
+</div>
+
+@if (!Model.Asilar.Any())
+{
+    <div class="alert alert-info">Bu hayvan için aşı kaydı yok.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Aşı</th>
+                <th>Uygulama tarihi</th>
+                <th>Sonraki aşı</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.Asilar.OrderByDescending(a => a.UygulamaTarihi))
+            {
+                <tr>
+                    <td>@a.Ad</td>
+                    <td>@a.UygulamaTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@(a.SonrakiTarih?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td class="text-end">
+                        @if (duzenleyebilir)
+                        {
+                            <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu aşı kaydı silinsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -10,6 +10,22 @@
     <nav class="navbar navbar-expand navbar-dark bg-success mb-4">
         <div class="container">
             <a class="navbar-brand" asp-controller="Home" asp-action="Index">VetKlinik</a>
+            <ul class="navbar-nav me-auto">
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hayvanlar</a></li>
+                }
+                else if (User.IsInRole("Veteriner"))
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hayvanlar</a></li>
+                }
+                else if (User.IsInRole("Uye"))
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a></li>
+                }
+            </ul>
             <ul class="navbar-nav ms-auto align-items-center">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
@@ -30,6 +46,10 @@
     </nav>
 
     <div class="container">
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger">@hata</div>
+        }
         @RenderBody()
     </div>
 

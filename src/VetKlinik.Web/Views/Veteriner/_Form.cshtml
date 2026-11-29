@@ -1,0 +1,22 @@
+@model Veteriner
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="AdSoyad" class="form-label"></label>
+    <input asp-for="AdSoyad" class="form-control" />
+    <span asp-validation-for="AdSoyad" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Uzmanlik" class="form-label"></label>
+    <input asp-for="Uzmanlik" class="form-control" />
+    <span asp-validation-for="Uzmanlik" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="KlinikId" class="form-label"></label>
+    <select asp-for="KlinikId" asp-items="(SelectList)ViewBag.Klinikler" class="form-select"></select>
+    <span asp-validation-for="KlinikId" class="text-danger"></span>
+</div>
+
+<button type="submit" class="btn btn-success">Kaydet</button>
+<a asp-action="Index" class="btn btn-link">Vazgeç</a>
