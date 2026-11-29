@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
 
@@ -8,9 +9,35 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<KlinikDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Varsayilan") ?? "Data Source=vetklinik.db"));
 
+// Identity: kullanici, sifre ve rol yonetimi. Odevdeki admin sifresi "sau" oldugu icin sifre kurallari gevsetildi.
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+    {
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+    })
+    .AddEntityFrameworkStores<KlinikDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
 var app = builder.Build();
 
+// Uygulama acilirken rolleri ve admin hesabini olustur (zaten varsa dokunmaz)
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeed.BaslatAsync(scope.ServiceProvider);
+}
+
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

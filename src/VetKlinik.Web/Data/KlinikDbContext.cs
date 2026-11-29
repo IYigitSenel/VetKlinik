@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Models;
 
 namespace VetKlinik.Web.Data;
 
-public class KlinikDbContext : DbContext
+public class KlinikDbContext : IdentityDbContext
 {
     public KlinikDbContext(DbContextOptions<KlinikDbContext> options) : base(options) { }
 
