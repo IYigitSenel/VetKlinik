@@ -127,4 +127,54 @@ public class RandevuServisi : IRandevuServisi
         await _db.SaveChangesAsync();
         return RandevuSonucu.Basari(randevu);
     }
+
+    public async Task<RandevuSonucu> DurumDegistirAsync(int randevuId, RandevuDurumu yeniDurum)
+    {
+        if (yeniDurum == RandevuDurumu.Bekliyor)
+            return RandevuSonucu.Hatali("Randevu tekrar beklemeye alınamaz.");
+
+        var randevu = await _db.Randevular.FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu == null)
+            return RandevuSonucu.Hatali("Randevu bulunamadı.");
+
+        // Karar bir kez verilir: onaylanan ya da reddedilen randevu tekrar degistirilemez
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+            return RandevuSonucu.Hatali("Yalnızca bekleyen randevular onaylanabilir veya reddedilebilir.");
+
+        randevu.Durum = yeniDurum;
+        await _db.SaveChangesAsync();
+        return RandevuSonucu.Basari(randevu);
+    }
+
+    public async Task<RandevuSonucu> MuayeneNotuKaydetAsync(int randevuId, string not)
+    {
+        not = (not ?? "").Trim();
+        if (not.Length == 0)
+            return RandevuSonucu.Hatali("Muayene notu boş olamaz.");
+        if (not.Length > 2000)
+            return RandevuSonucu.Hatali("Muayene notu en fazla 2000 karakter olabilir.");
+
+        var randevu = await _db.Randevular
+            .Include(r => r.MuayeneNotu)
+            .FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu == null)
+            return RandevuSonucu.Hatali("Randevu bulunamadı.");
+
+        if (randevu.Durum != RandevuDurumu.Onaylandi)
+            return RandevuSonucu.Hatali("Muayene notu yalnızca onaylanmış randevulara yazılabilir.");
+
+        // Her randevunun en fazla bir notu vardir (1-1 iliski): varsa guncellenir
+        if (randevu.MuayeneNotu == null)
+        {
+            randevu.MuayeneNotu = new MuayeneNotu { Not = not, Tarih = DateTime.Now };
+        }
+        else
+        {
+            randevu.MuayeneNotu.Not = not;
+            randevu.MuayeneNotu.Tarih = DateTime.Now;
+        }
+
+        await _db.SaveChangesAsync();
+        return RandevuSonucu.Basari(randevu);
+    }
 }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Models;
 using VetKlinik.Web.Services;
 using VetKlinik.Web.ViewModels;
 
@@ -25,28 +26,84 @@ public class RandevuController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var sorgu = _db.Randevular
+        var randevular = await _db.Randevular
+            .GorebilecegiRandevular(User)
             .Include(r => r.Hayvan).ThenInclude(h => h!.Sahip)
             .Include(r => r.Veteriner)
             .Include(r => r.Hizmet)
-            .AsQueryable();
+            .Include(r => r.MuayeneNotu)
+            .OrderByDescending(r => r.Baslangic)
+            .ToListAsync();
+        return View(randevular);
+    }
 
-        var kullaniciId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (User.IsInRole(IdentitySeed.AdminRolu))
+    public async Task<IActionResult> Detay(int id)
+    {
+        var randevu = await _db.Randevular
+            .GorebilecegiRandevular(User)
+            .Include(r => r.Hayvan).ThenInclude(h => h!.Sahip)
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hizmet)
+            .Include(r => r.MuayeneNotu)
+            .FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu == null) return NotFound();
+
+        return View(randevu);
+    }
+
+    // Veteriner yalnızca kendi randevusunu, Admin herhangi bir randevuyu onaylar/reddeder
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Veteriner")]
+    public Task<IActionResult> Onayla(int id) => DurumDegistir(id, RandevuDurumu.Onaylandi, "Randevu onaylandı.");
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Veteriner")]
+    public Task<IActionResult> Reddet(int id) => DurumDegistir(id, RandevuDurumu.Reddedildi, "Randevu reddedildi.");
+
+    // Muayene notunu yalnızca randevunun kendi veterineri yazar
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Veteriner")]
+    public async Task<IActionResult> MuayeneNotu(int id, string? not)
+    {
+        if (!await _db.Randevular.GorebilecegiRandevular(User).AnyAsync(r => r.Id == id))
         {
-            // hepsi
+            return NotFound();
         }
-        else if (User.IsInRole(IdentitySeed.VeterinerRolu))
+
+        var sonuc = await _servis.MuayeneNotuKaydetAsync(id, not ?? "");
+        if (sonuc.Basarili)
         {
-            sorgu = sorgu.Where(r => r.Veteriner!.KullaniciId == kullaniciId);
+            TempData["Bilgi"] = "Muayene notu kaydedildi.";
         }
         else
         {
-            sorgu = sorgu.Where(r => r.Hayvan!.Sahip!.KullaniciId == kullaniciId);
+            TempData["Hata"] = sonuc.Hata;
+            TempData["NotTaslak"] = not;
+        }
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    private async Task<IActionResult> DurumDegistir(int id, RandevuDurumu durum, string basariMesaji)
+    {
+        // Veteriner için sorgu yalnızca kendi randevularını döndürür; başkasınınki 404 olur
+        if (!await _db.Randevular.GorebilecegiRandevular(User).AnyAsync(r => r.Id == id))
+        {
+            return NotFound();
         }
 
-        var randevular = await sorgu.OrderByDescending(r => r.Baslangic).ToListAsync();
-        return View(randevular);
+        var sonuc = await _servis.DurumDegistirAsync(id, durum);
+        if (sonuc.Basarili)
+        {
+            TempData["Bilgi"] = basariMesaji;
+        }
+        else
+        {
+            TempData["Hata"] = sonuc.Hata;
+        }
+        return RedirectToAction(nameof(Detay), new { id });
     }
 
     [HttpGet]

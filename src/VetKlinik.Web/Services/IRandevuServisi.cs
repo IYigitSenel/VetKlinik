@@ -18,4 +18,10 @@ public interface IRandevuServisi
 
     // Kurallari kontrol edip randevuyu "Bekliyor" durumunda olusturur
     Task<RandevuSonucu> OlusturAsync(int hayvanId, int veterinerId, int hizmetId, DateTime baslangic);
+
+    // Bekleyen randevuyu Onaylandi ya da Reddedildi yapar
+    Task<RandevuSonucu> DurumDegistirAsync(int randevuId, RandevuDurumu yeniDurum);
+
+    // Onaylanmis randevuya muayene notu yazar (varsa gunceller)
+    Task<RandevuSonucu> MuayeneNotuKaydetAsync(int randevuId, string not);
 }

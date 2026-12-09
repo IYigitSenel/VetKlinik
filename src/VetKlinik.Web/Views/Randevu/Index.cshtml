@@ -2,10 +2,11 @@
 @{
     ViewData["Title"] = "Randevular";
     var olusturabilir = User.IsInRole("Admin") || User.IsInRole("Uye");
+    var karar = User.IsInRole("Admin") || User.IsInRole("Veteriner");
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Randevular</h1>
+    <h1 class="h3 mb-0">@(User.IsInRole("Admin") ? "Randevular" : "Randevularım")</h1>
     @if (olusturabilir)
     {
         <a asp-action="Create" class="btn btn-success">Randevu al</a>
@@ -27,30 +28,38 @@ else
                 <th>Veteriner</th>
                 <th>Hizmet</th>
                 <th>Durum</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
             @foreach (var r in Model)
             {
-                var rozet = r.Durum switch
-                {
-                    RandevuDurumu.Onaylandi => "bg-success",
-                    RandevuDurumu.Reddedildi => "bg-danger",
-                    _ => "bg-warning text-dark"
-                };
-                var durumMetni = r.Durum switch
-                {
-                    RandevuDurumu.Onaylandi => "Onaylandı",
-                    RandevuDurumu.Reddedildi => "Reddedildi",
-                    _ => "Bekliyor"
-                };
                 <tr>
                     <td>@r.Baslangic.ToString("dd.MM.yyyy")</td>
                     <td>@r.Baslangic.ToString("HH:mm") - @r.Bitis.ToString("HH:mm")</td>
                     <td>@r.Hayvan?.Ad</td>
                     <td>@r.Veteriner?.AdSoyad</td>
                     <td>@r.Hizmet?.Ad</td>
-                    <td><span class="badge @rozet">@durumMetni</span></td>
+                    <td>
+                        <span class="badge @r.Durum.RozetSinifi()">@r.Durum.Metin()</span>
+                        @if (r.MuayeneNotu != null)
+                        {
+                            <span class="badge bg-info text-dark">Not var</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        @if (karar && r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Onayla</button>
+                            </form>
+                            <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Randevu reddedilsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>

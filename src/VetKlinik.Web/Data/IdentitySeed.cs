@@ -49,5 +49,48 @@ public static class IdentitySeed
         {
             await kullaniciYoneticisi.AddToRoleAsync(admin, AdminRolu);
         }
+
+        await VeterinerHesaplariniOlusturAsync(services, kullaniciYoneticisi);
+    }
+
+    // Seed'deki veterinerler icin giris hesabi (Veteriner rolu) acilir ve
+    // Veteriner.KullaniciId alanina baglanir. Boylece veteriner kendi randevularini gorur.
+    private static readonly (int VeterinerId, string Eposta)[] VeterinerHesaplari =
+    {
+        (1, "ayse.yilmaz@vetklinik.com"),
+        (2, "mehmet.kaya@vetklinik.com")
+    };
+    private const string VeterinerSifre = "sau";
+
+    private static async Task VeterinerHesaplariniOlusturAsync(IServiceProvider services, UserManager<IdentityUser> kullaniciYoneticisi)
+    {
+        var db = services.GetRequiredService<KlinikDbContext>();
+
+        foreach (var (veterinerId, eposta) in VeterinerHesaplari)
+        {
+            var veteriner = await db.Veterinerler.FindAsync(veterinerId);
+            if (veteriner == null || veteriner.KullaniciId != null) continue;
+
+            var kullanici = await kullaniciYoneticisi.FindByEmailAsync(eposta);
+            if (kullanici == null)
+            {
+                kullanici = new IdentityUser { UserName = eposta, Email = eposta, EmailConfirmed = true };
+                var sonuc = await kullaniciYoneticisi.CreateAsync(kullanici, VeterinerSifre);
+                if (!sonuc.Succeeded)
+                {
+                    var hatalar = string.Join(", ", sonuc.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Veteriner kullanicisi olusturulamadi: {hatalar}");
+                }
+            }
+
+            if (!await kullaniciYoneticisi.IsInRoleAsync(kullanici, VeterinerRolu))
+            {
+                await kullaniciYoneticisi.AddToRoleAsync(kullanici, VeterinerRolu);
+            }
+
+            veteriner.KullaniciId = kullanici.Id;
+        }
+
+        await db.SaveChangesAsync();
     }
 }
