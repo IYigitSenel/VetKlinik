@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
@@ -11,7 +12,9 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    // API'de enum'lar sayi yerine metin olarak doner: "Durum": "Bekliyor"
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddDbContext<KlinikDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Varsayilan") ?? "Data Source=vetklinik.db"));
@@ -35,7 +38,24 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+
+    // API istekleri giris sayfasina yonlendirilmez, dogru HTTP kodu doner:
+    // giris yapilmamis -> 401, yetki yok -> 403
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (ApiIstegiMi(context.Request)) context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (ApiIstegiMi(context.Request)) context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
+
+static bool ApiIstegiMi(HttpRequest istek) => istek.Path.StartsWithSegments("/api");
 
 var app = builder.Build();
 

@@ -2,11 +2,20 @@ using VetKlinik.Web.Models;
 
 namespace VetKlinik.Web.Services;
 
-// Randevu islemlerinin sonucu: ya basarili (Randevu dolu) ya da hata mesaji dolu
-public record RandevuSonucu(bool Basarili, string? Hata, Randevu? Randevu)
+// Hatanin turu: API bunu HTTP durum koduna cevirir (400 / 404 / 409)
+public enum RandevuHataTuru
 {
-    public static RandevuSonucu Basari(Randevu r) => new(true, null, r);
-    public static RandevuSonucu Hatali(string mesaj) => new(false, mesaj, null);
+    Yok,
+    Gecersiz,    // istek kurallara uymuyor -> 400
+    Bulunamadi,  // kayit yok -> 404
+    Cakisma      // saat dolu ya da durum uygun degil -> 409
+}
+
+// Randevu islemlerinin sonucu: ya basarili (Randevu dolu) ya da hata mesaji dolu
+public record RandevuSonucu(bool Basarili, string? Hata, Randevu? Randevu, RandevuHataTuru HataTuru)
+{
+    public static RandevuSonucu Basari(Randevu r) => new(true, null, r, RandevuHataTuru.Yok);
+    public static RandevuSonucu Hatali(string mesaj, RandevuHataTuru tur = RandevuHataTuru.Gecersiz) => new(false, mesaj, null, tur);
 }
 
 // Randevu is kurallari burada toplanir. Controller (web) ve ileride MCP sunucusu

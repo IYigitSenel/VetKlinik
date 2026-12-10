@@ -69,15 +69,15 @@ public class RandevuServisi : IRandevuServisi
             return RandevuSonucu.Hatali("Geçmiş bir zamana randevu alınamaz.");
 
         if (!await _db.Hayvanlar.AnyAsync(h => h.Id == hayvanId))
-            return RandevuSonucu.Hatali("Hayvan bulunamadı.");
+            return RandevuSonucu.Hatali("Hayvan bulunamadı.", RandevuHataTuru.Bulunamadi);
 
         var hizmet = await _db.Hizmetler.AsNoTracking().FirstOrDefaultAsync(h => h.Id == hizmetId);
         if (hizmet == null)
-            return RandevuSonucu.Hatali("Hizmet bulunamadı.");
+            return RandevuSonucu.Hatali("Hizmet bulunamadı.", RandevuHataTuru.Bulunamadi);
 
         var veteriner = await _db.Veterinerler.AsNoTracking().FirstOrDefaultAsync(v => v.Id == veterinerId);
         if (veteriner == null)
-            return RandevuSonucu.Hatali("Veteriner bulunamadı.");
+            return RandevuSonucu.Hatali("Veteriner bulunamadı.", RandevuHataTuru.Bulunamadi);
 
         if (veteriner.KlinikId != hizmet.KlinikId)
             return RandevuSonucu.Hatali("Bu veteriner seçilen hizmeti sunmuyor.");
@@ -104,7 +104,7 @@ public class RandevuServisi : IRandevuServisi
             && r.Durum != RandevuDurumu.Reddedildi
             && r.Baslangic < bitis && r.Bitis > baslangic);
         if (veterinerCakisiyor)
-            return RandevuSonucu.Hatali("Veterinerin bu saatte başka bir randevusu var.");
+            return RandevuSonucu.Hatali("Veterinerin bu saatte başka bir randevusu var.", RandevuHataTuru.Cakisma);
 
         // 3) Ayni hayvan ayni anda iki yerde olamaz
         var hayvanCakisiyor = await _db.Randevular.AnyAsync(r =>
@@ -112,7 +112,7 @@ public class RandevuServisi : IRandevuServisi
             && r.Durum != RandevuDurumu.Reddedildi
             && r.Baslangic < bitis && r.Bitis > baslangic);
         if (hayvanCakisiyor)
-            return RandevuSonucu.Hatali("Bu hayvanın aynı saatte başka bir randevusu var.");
+            return RandevuSonucu.Hatali("Bu hayvanın aynı saatte başka bir randevusu var.", RandevuHataTuru.Cakisma);
 
         var randevu = new Randevu
         {
@@ -135,11 +135,11 @@ public class RandevuServisi : IRandevuServisi
 
         var randevu = await _db.Randevular.FirstOrDefaultAsync(r => r.Id == randevuId);
         if (randevu == null)
-            return RandevuSonucu.Hatali("Randevu bulunamadı.");
+            return RandevuSonucu.Hatali("Randevu bulunamadı.", RandevuHataTuru.Bulunamadi);
 
         // Karar bir kez verilir: onaylanan ya da reddedilen randevu tekrar degistirilemez
         if (randevu.Durum != RandevuDurumu.Bekliyor)
-            return RandevuSonucu.Hatali("Yalnızca bekleyen randevular onaylanabilir veya reddedilebilir.");
+            return RandevuSonucu.Hatali("Yalnızca bekleyen randevular onaylanabilir veya reddedilebilir.", RandevuHataTuru.Cakisma);
 
         randevu.Durum = yeniDurum;
         await _db.SaveChangesAsync();
@@ -158,10 +158,10 @@ public class RandevuServisi : IRandevuServisi
             .Include(r => r.MuayeneNotu)
             .FirstOrDefaultAsync(r => r.Id == randevuId);
         if (randevu == null)
-            return RandevuSonucu.Hatali("Randevu bulunamadı.");
+            return RandevuSonucu.Hatali("Randevu bulunamadı.", RandevuHataTuru.Bulunamadi);
 
         if (randevu.Durum != RandevuDurumu.Onaylandi)
-            return RandevuSonucu.Hatali("Muayene notu yalnızca onaylanmış randevulara yazılabilir.");
+            return RandevuSonucu.Hatali("Muayene notu yalnızca onaylanmış randevulara yazılabilir.", RandevuHataTuru.Cakisma);
 
         // Her randevunun en fazla bir notu vardir (1-1 iliski): varsa guncellenir
         if (randevu.MuayeneNotu == null)
