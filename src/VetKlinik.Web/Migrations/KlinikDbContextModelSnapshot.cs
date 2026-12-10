@@ -15,7 +15,7 @@ namespace VetKlinik.Web.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -207,6 +207,34 @@ namespace VetKlinik.Web.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("VetKlinik.Web.Models.ApiAnahtari", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AnahtarOzeti")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KullaniciId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnahtarOzeti")
+                        .IsUnique();
+
+                    b.HasIndex("KullaniciId")
+                        .IsUnique();
+
+                    b.ToTable("ApiAnahtarlari");
                 });
 
             modelBuilder.Entity("VetKlinik.Web.Models.Asi", b =>

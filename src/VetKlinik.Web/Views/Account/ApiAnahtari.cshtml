@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "API anahtarı";
+    var yeniAnahtar = ViewBag.YeniAnahtar as string;
+    var olusturma = ViewBag.OlusturmaTarihi as DateTime?;
+    var adres = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+
+<h1 class="h3 mb-3">API / MCP anahtarı</h1>
+
+<p>
+    Bu anahtarla REST API'ye (<code>@adres/api/...</code>) ve MCP sunucusuna (<code>@adres/mcp</code>)
+    kendi hesabın ve kendi yetkilerinle erişebilirsin. İsteklere şu başlığı ekle:
+    <code>Authorization: Bearer &lt;anahtar&gt;</code>
+</p>
+
+@if (yeniAnahtar != null)
+{
+    <div class="alert alert-warning">
+        <strong>Anahtarın aşağıda.</strong> Güvenlik için yalnızca bir kez gösterilir, şimdi kopyala.
+        <input class="form-control mt-2 font-monospace" readonly value="@yeniAnahtar" onclick="this.select()" />
+    </div>
+}
+
+@if (olusturma != null)
+{
+    <p>Aktif bir anahtarın var (oluşturma: @olusturma.Value.ToString("dd.MM.yyyy HH:mm")).</p>
+}
+else
+{
+    <p class="text-muted">Henüz anahtarın yok.</p>
+}
+
+<form asp-action="ApiAnahtariOlustur" method="post" class="d-inline"
+      onsubmit="return @(olusturma != null ? "confirm('Eski anahtar geçersiz olacak. Devam edilsin mi?')" : "true");">
+    <button type="submit" class="btn btn-success">@(olusturma != null ? "Yeni anahtar üret" : "Anahtar üret")</button>
+</form>
+@if (olusturma != null)
+{
+    <form asp-action="ApiAnahtariSil" method="post" class="d-inline" onsubmit="return confirm('Anahtar silinsin mi?');">
+        <button type="submit" class="btn btn-outline-danger">Anahtarı sil</button>
+    </form>
+}

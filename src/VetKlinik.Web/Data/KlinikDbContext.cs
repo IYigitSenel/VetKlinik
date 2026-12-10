@@ -17,10 +17,15 @@ public class KlinikDbContext : IdentityDbContext
     public DbSet<Asi> Asilar => Set<Asi>();
     public DbSet<Randevu> Randevular => Set<Randevu>();
     public DbSet<MuayeneNotu> MuayeneNotlari => Set<MuayeneNotu>();
+    public DbSet<ApiAnahtari> ApiAnahtarlari => Set<ApiAnahtari>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Her kullanicinin tek anahtari olur; ozet ile hizli arama yapilir
+        modelBuilder.Entity<ApiAnahtari>().HasIndex(a => a.AnahtarOzeti).IsUnique();
+        modelBuilder.Entity<ApiAnahtari>().HasIndex(a => a.KullaniciId).IsUnique();
 
         // Randevu silinirken veteriner/hizmet/hayvan zinciri kopmasin
         modelBuilder.Entity<Randevu>()

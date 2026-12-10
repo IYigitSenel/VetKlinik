@@ -1,8 +1,13 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Guvenlik;
+using VetKlinik.Web.Mcp;
 using VetKlinik.Web.Services;
 
 // Formlardaki ondalık sayılar (4.2 gibi) tarayıcıdan nokta ile gelir.
@@ -55,7 +60,36 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-static bool ApiIstegiMi(HttpRequest istek) => istek.Path.StartsWithSegments("/api");
+static bool ApiIstegiMi(HttpRequest istek) =>
+    istek.Path.StartsWithSegments("/api") || istek.Path.StartsWithSegments("/mcp");
+
+// Kimlik dogrulama: tarayici cerez ile, API/MCP istemcileri "Authorization: Bearer vk_..." ile gelir.
+// Karma sema, istekte Bearer basligi varsa API anahtarina, yoksa Identity cerezine yonlendirir.
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = ApiAnahtariYardimci.KarmaSema;
+        options.DefaultChallengeScheme = ApiAnahtariYardimci.KarmaSema;
+        options.DefaultForbidScheme = ApiAnahtariYardimci.KarmaSema;
+    })
+    .AddScheme<AuthenticationSchemeOptions, ApiAnahtariHandler>(ApiAnahtariYardimci.Sema, null)
+    .AddPolicyScheme(ApiAnahtariYardimci.KarmaSema, "Çerez veya API anahtarı", options =>
+    {
+        options.ForwardDefaultSelector = context =>
+            context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? ApiAnahtariYardimci.Sema
+                : IdentityConstants.ApplicationScheme;
+    });
+
+// MCP sunucusu (Model Context Protocol): /mcp adresinde HTTP uzerinden calisir.
+// Araclar Mcp/VetKlinikAraclari.cs icindedir ve web ile ayni servis katmanini kullanir.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .AddAuthorizationFilters()
+    .WithTools<VetKlinikAraclari>(new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    });
 
 var app = builder.Build();
 
@@ -71,5 +105,8 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
-    
+
+// MCP ucu yalnizca giris yapmis (cerez ya da API anahtari) kullanicilara aciktir
+app.MapMcp("/mcp").RequireAuthorization();
+
 app.Run();                              

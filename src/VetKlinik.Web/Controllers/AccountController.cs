@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Guvenlik;
 using VetKlinik.Web.Models;
 using VetKlinik.Web.ViewModels;
 
@@ -116,4 +119,56 @@ public class AccountController : Controller
 
     [HttpGet]
     public IActionResult AccessDenied() => View();
+
+    // API / MCP anahtarı sayfası
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> ApiAnahtari()
+    {
+        var kullaniciId = _kullaniciYoneticisi.GetUserId(User)!;
+        var kayit = await _db.ApiAnahtarlari.FirstOrDefaultAsync(a => a.KullaniciId == kullaniciId);
+        ViewBag.OlusturmaTarihi = kayit?.OlusturmaTarihi;
+        ViewBag.YeniAnahtar = TempData["YeniAnahtar"] as string;
+        return View();
+    }
+
+    // Yeni anahtar üretir; eski anahtar varsa geçersiz olur
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApiAnahtariOlustur()
+    {
+        var kullaniciId = _kullaniciYoneticisi.GetUserId(User)!;
+        var anahtar = ApiAnahtariYardimci.YeniAnahtarUret();
+
+        var kayit = await _db.ApiAnahtarlari.FirstOrDefaultAsync(a => a.KullaniciId == kullaniciId);
+        if (kayit == null)
+        {
+            kayit = new ApiAnahtari { KullaniciId = kullaniciId };
+            _db.ApiAnahtarlari.Add(kayit);
+        }
+        kayit.AnahtarOzeti = ApiAnahtariYardimci.OzetAl(anahtar);
+        kayit.OlusturmaTarihi = DateTime.Now;
+        await _db.SaveChangesAsync();
+
+        // Anahtarın kendisi saklanmadığı için yalnızca bu bir kez gösterilir
+        TempData["YeniAnahtar"] = anahtar;
+        return RedirectToAction(nameof(ApiAnahtari));
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApiAnahtariSil()
+    {
+        var kullaniciId = _kullaniciYoneticisi.GetUserId(User)!;
+        var kayit = await _db.ApiAnahtarlari.FirstOrDefaultAsync(a => a.KullaniciId == kullaniciId);
+        if (kayit != null)
+        {
+            _db.ApiAnahtarlari.Remove(kayit);
+            await _db.SaveChangesAsync();
+        }
+        TempData["Bilgi"] = "API anahtarı silindi.";
+        return RedirectToAction(nameof(ApiAnahtari));
+    }
 }
