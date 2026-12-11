@@ -1,11 +1,180 @@
-@model VetKlinik.Web.Models.Hayvan
+@model AnaSayfaViewModel
+@{
+    ViewData["Title"] = "Ana sayfa";
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+    var admin = User.IsInRole("Admin");
+    var veteriner = User.IsInRole("Veteriner");
+    var uye = User.IsInRole("Uye");
+}
 
-<h1>Hayvan Bilgisi</h1>
+<section class="hero rounded-4 p-4 p-md-5 mb-4">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-6 fw-bold mb-2">@(Model.Klinik?.Ad ?? "VetKlinik")</h1>
+            <p class="lead mb-3">Sevimli dostlarınız için randevu, aşı takibi ve muayene kayıtları tek yerde.</p>
+            @if (Model.Klinik != null)
+            {
+                <p class="mb-4 text-body-secondary">
+                    <i class="bi bi-geo-alt-fill me-1"></i>@Model.Klinik.Adres
+                    <span class="mx-2">·</span>
+                    <i class="bi bi-telephone-fill me-1"></i>@Model.Klinik.Telefon
+                </p>
+            }
 
-<ul>
-    <li>Ad: @Model.Ad</li>
-    <li>Tür: @Model.Tur</li>
-    <li>Irk: @Model.Irk</li>
-    <li>Doğum tarihi: @Model.DogumTarihi.ToString("dd.MM.yyyy")</li>
-    <li>Kilo: @Model.Kilo kg</li>
-</ul>
+            @if (!girisYapti)
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-success btn-lg me-2"><i class="bi bi-person-plus me-1"></i>Kayıt ol</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success btn-lg">Giriş yap</a>
+            }
+            else if (uye)
+            {
+                <a asp-controller="Randevu" asp-action="Create" class="btn btn-success btn-lg me-2"><i class="bi bi-calendar-plus me-1"></i>Randevu al</a>
+                <a asp-controller="Hayvan" asp-action="Index" class="btn btn-outline-success btn-lg">Hayvanlarım</a>
+            }
+            else if (veteriner)
+            {
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-success btn-lg me-2"><i class="bi bi-calendar-check me-1"></i>Randevularım</a>
+                <a asp-controller="Hayvan" asp-action="Index" class="btn btn-outline-success btn-lg">Hayvanlar</a>
+            }
+            else if (admin)
+            {
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-success btn-lg me-2"><i class="bi bi-calendar-check me-1"></i>Randevular</a>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-success btn-lg me-2">Hizmetler</a>
+                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-success btn-lg">Veterinerler</a>
+            }
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <i class="bi bi-heart-pulse-fill hero-ikon"></i>
+        </div>
+    </div>
+</section>
+
+@if (girisYapti)
+{
+    <section class="row g-3 mb-5">
+        @if (Model.BekleyenRandevu != null)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <a asp-controller="Randevu" asp-action="Index" class="text-decoration-none">
+                    <div class="card ozet-kart h-100">
+                        <div class="card-body">
+                            <div class="text-body-secondary small">@((admin || veteriner) ? "Onay bekleyen randevu" : "Onay bekleyen randevularım")</div>
+                            <div class="fs-2 fw-bold text-warning-emphasis">@Model.BekleyenRandevu</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+        @if (Model.BugunkuRandevu != null && (admin || veteriner))
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="card ozet-kart h-100">
+                    <div class="card-body">
+                        <div class="text-body-secondary small">Bugünkü randevu</div>
+                        <div class="fs-2 fw-bold text-success">@Model.BugunkuRandevu</div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Model.HayvanSayisi != null)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <a asp-controller="Hayvan" asp-action="Index" class="text-decoration-none">
+                    <div class="card ozet-kart h-100">
+                        <div class="card-body">
+                            <div class="text-body-secondary small">@(admin ? "Kayıtlı hayvan" : "Hayvanlarım")</div>
+                            <div class="fs-2 fw-bold text-success">@Model.HayvanSayisi</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+        @if (uye)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="card ozet-kart h-100">
+                    <div class="card-body">
+                        <div class="text-body-secondary small">Sıradaki randevum</div>
+                        @if (Model.SonrakiRandevu != null)
+                        {
+                            <div class="fs-5 fw-bold text-success">@Model.SonrakiRandevu.Value.ToString("dd.MM.yyyy HH:mm")</div>
+                        }
+                        else
+                        {
+                            <div class="fs-5 text-body-secondary">Yok</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Model.YaklasanAsi != null)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="card ozet-kart h-100">
+                    <div class="card-body">
+                        <div class="text-body-secondary small">Önümüzdeki 30 günde aşısı gelen</div>
+                        <div class="fs-2 fw-bold text-danger">@Model.YaklasanAsi</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+}
+
+<section class="mb-5">
+    <h2 class="h4 mb-3"><i class="bi bi-clipboard2-pulse me-2 text-success"></i>Hizmetlerimiz</h2>
+    @if (!Model.Hizmetler.Any())
+    {
+        <div class="alert alert-info">Henüz hizmet eklenmedi.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var h in Model.Hizmetler)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h3 class="h5">@h.Ad</h3>
+                            <p class="text-body-secondary mb-2"><i class="bi bi-clock me-1"></i>@h.SureDakika dakika</p>
+                            <p class="fs-5 fw-semibold text-success mb-0">@h.Fiyat.ToString("0.##") TL</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="mb-4">
+    <h2 class="h4 mb-3"><i class="bi bi-person-badge me-2 text-success"></i>Veterinerlerimiz</h2>
+    @if (!Model.Veterinerler.Any())
+    {
+        <div class="alert alert-info">Henüz veteriner eklenmedi.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var v in Model.Veterinerler)
+            {
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex">
+                            <i class="bi bi-person-circle fs-1 text-success me-3"></i>
+                            <div>
+                                <h3 class="h5 mb-1">@v.AdSoyad</h3>
+                                @if (!string.IsNullOrWhiteSpace(v.Uzmanlik))
+                                {
+                                    <p class="mb-1">@v.Uzmanlik</p>
+                                }
+                                <p class="text-body-secondary small mb-0">
+                                    <i class="bi bi-calendar-week me-1"></i>@(v.MusaitlikSaatleri.Any() ? AnaSayfaViewModel.CalismaGunleri(v) : "Çalışma günü girilmedi")
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

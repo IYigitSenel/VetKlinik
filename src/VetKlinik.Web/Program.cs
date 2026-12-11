@@ -99,6 +99,15 @@ using (var scope = app.Services.CreateScope())
     await IdentitySeed.BaslatAsync(scope.ServiceProvider);
 }
 
+// Hata sayfalari yalnizca tarayici (MVC) istekleri icindir; /api ve /mcp istemcileri
+// HTML yerine kendi JSON/durum kodu cevabini almaya devam eder.
+// Gelistirme ortaminda ayrintili hata sayfasi (DeveloperExceptionPage) gorunur.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseWhen(ctx => !ApiIstegiMi(ctx.Request), dal => dal.UseExceptionHandler("/Home/Hata"));
+}
+app.UseWhen(ctx => !ApiIstegiMi(ctx.Request), dal => dal.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
+
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

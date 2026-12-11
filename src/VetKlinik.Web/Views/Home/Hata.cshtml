@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = (string)ViewBag.Baslik;
+}
+
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-success">@ViewBag.Kod</div>
+    <h1 class="h3 mb-3">@ViewBag.Baslik</h1>
+    <p class="text-body-secondary mb-4">@ViewBag.Mesaj</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-success"><i class="bi bi-house me-1"></i>Ana sayfaya dön</a>
+</div>
