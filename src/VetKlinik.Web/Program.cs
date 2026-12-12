@@ -93,9 +93,12 @@ builder.Services.AddMcpServer()
 
 var app = builder.Build();
 
-// Uygulama acilirken rolleri ve admin hesabini olustur (zaten varsa dokunmaz)
+// Uygulama acilirken once bekleyen migration'lar uygulanir (veritabani yoksa olusturulur, seed verisi eklenir),
+// sonra roller ve admin hesabi olusturulur (zaten varsa dokunmaz). Boylece repo temiz indirilip
+// "dotnet run" ile calistirilabilir.
 using (var scope = app.Services.CreateScope())
 {
+    await scope.ServiceProvider.GetRequiredService<KlinikDbContext>().Database.MigrateAsync();
     await IdentitySeed.BaslatAsync(scope.ServiceProvider);
 }
 
