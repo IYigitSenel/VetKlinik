@@ -479,7 +479,23 @@ claude mcp list
 Ardından örneğin şunlar sorulabilir: "Hizmetleri listele", "Pazartesi Dr. Ahmet'in boş saatleri neler?",
 "Pamuk'un bir sonraki aşısı ne zaman?", "Pamuk için pazartesi 11:00'e genel muayene randevusu al".
 
-<!-- MCP istemcisinden çağrı ekran görüntüleri buraya eklenecek -->
+### MCP istemcisinden çağrılar (Claude Code)
+
+Aşağıdaki görüntüler bir **Üye** hesabının API anahtarıyla bağlanılarak alınmıştır.
+
+**Araç listesi.** Üye rolü 8 araç görür; yalnızca Admin ve Veterinere açık olan `randevu_durumunu_guncelle`
+listede yoktur.
+
+![MCP araç listesi](docs/screenshots/mcp-araclar.png)
+
+**Veri okuma: `asi_takvimi`.** İlk soruda istenen hayvan bu hesapta olmadığı için sunucu veri döndürmez
+(üye yalnızca kendi hayvanlarını görür); ikinci soruda kendi hayvanının sonraki aşı tarihi gelir.
+
+![Aşı takvimi sorgusu](docs/screenshots/mcp-asi-takvimi.png)
+
+**Veri yazma: `randevu_olustur`.** Asistan uygun saatleri kontrol eder ve randevuyu **Bekliyor** durumunda oluşturur.
+
+![MCP ile randevu oluşturma](docs/screenshots/mcp-randevu-olustur.png)
 
 
 ## Ödev gereksinimleri karşılığı
