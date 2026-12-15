@@ -14,7 +14,7 @@ randevularını yöneten bir web uygulaması. Aynı iş kuralları üç yoldan k
 
 ## İçindekiler
 
-1. [Özellikler](#özellikler)
+1. [Özellikler](#özellikler) ve [ekran görüntüleri](#ekran-görüntüleri)
 2. [Kullanılan teknolojiler](#kullanılan-teknolojiler)
 3. [Mimari](#mimari)
 4. [Veritabanı ve ER diyagramı](#veritabanı-ve-er-diyagramı)
@@ -57,6 +57,36 @@ randevularını yöneten bir web uygulaması. Aynı iş kuralları üç yoldan k
 | Muayene notunu okuma | ✔ | ✔ | ✔ (kendi hayvanının) |
 | LINQ raporları (hizmet, veteriner, günlük) | ✔ | | |
 | Yaklaşan aşılar raporu | hepsi | hepsi | yalnızca kendi hayvanlarının |
+
+## Ekran görüntüleri
+
+**Ana sayfa**
+
+![Ana sayfa](docs/screenshots/ana-sayfa.png)
+
+**Giriş**
+
+![Giriş sayfası](docs/screenshots/giris.png)
+
+**Üye: hayvanlarım**
+
+![Hayvanlarım](docs/screenshots/hayvanlarim.png)
+
+**Üye: randevu alma**
+
+![Randevu alma formu](docs/screenshots/randevu-al.png)
+
+**Veteriner: bekleyen randevuları onaylama / reddetme**
+
+![Veteriner randevu listesi](docs/screenshots/veteriner-randevular.png)
+
+**Veteriner: onaylı randevuya muayene notu**
+
+![Muayene notu](docs/screenshots/muayene-notu.png)
+
+**Admin: hizmet yönetimi**
+
+![Hizmet yönetimi](docs/screenshots/admin-hizmetler.png)
 
 ## Kullanılan teknolojiler
 
