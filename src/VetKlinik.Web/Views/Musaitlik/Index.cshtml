@@ -1,0 +1,43 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Çalışma saatleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.AdSoyad: çalışma saatleri</h1>
+    <div>
+        <a asp-controller="Veteriner" asp-action="Index" class="btn btn-link">Veterinerlere dön</a>
+        <a asp-action="Create" asp-route-veterinerId="@Model.Id" class="btn btn-success">Yeni saat aralığı</a>
+    </div>
+</div>
+<p class="text-muted">Klinik çalışma saatleri: @Model.Klinik!.AcilisSaati.ToString(@"hh\:mm") - @Model.Klinik.KapanisSaati.ToString(@"hh\:mm")</p>
+
+@if (!Model.MusaitlikSaatleri.Any())
+{
+    <div class="alert alert-info">Henüz çalışma saati girilmedi. Bu veterinere randevu alınamaz.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model.MusaitlikSaatleri.OrderBy(m => Array.IndexOf(GunAdlari.Sirali, m.Gun)).ThenBy(m => m.Baslangic))
+            {
+                <tr>
+                    <td>@m.Gun.Turkce()</td>
+                    <td>@m.Baslangic.ToString(@"hh\:mm")</td>
+                    <td>@m.Bitis.ToString(@"hh\:mm")</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu saat aralığı silinsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

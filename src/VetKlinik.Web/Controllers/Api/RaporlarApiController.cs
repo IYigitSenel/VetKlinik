@@ -37,7 +37,6 @@ public class RaporlarApiController : ControllerBase
             {
                 h.Id,
                 h.Ad,
-                h.Fiyat,
                 Toplam = randevular.Count(r => r.HizmetId == h.Id),
                 Bekleyen = randevular.Count(r => r.HizmetId == h.Id && r.Durum == RandevuDurumu.Bekliyor),
                 Onaylanan = randevular.Count(r => r.HizmetId == h.Id && r.Durum == RandevuDurumu.Onaylandi),
@@ -45,9 +44,16 @@ public class RaporlarApiController : ControllerBase
             })
             .ToListAsync();
 
-        // SQLite decimal toplama desteklemediği için tutar bellekte hesaplanır
+        // Ciro, randevuda saklanan ücretten hesaplanır. SQLite decimal toplayamadığı için toplama bellekte yapılır.
+        var tutarlar = (await randevular
+                .Where(r => r.Durum == RandevuDurumu.Onaylandi)
+                .Select(r => new { r.HizmetId, r.Ucret })
+                .ToListAsync())
+            .GroupBy(r => r.HizmetId)
+            .ToDictionary(g => g.Key, g => g.Sum(r => r.Ucret));
+
         return satirlar
-            .Select(s => new HizmetRaporuDto(s.Id, s.Ad, s.Toplam, s.Bekleyen, s.Onaylanan, s.Reddedilen, s.Onaylanan * s.Fiyat))
+            .Select(s => new HizmetRaporuDto(s.Id, s.Ad, s.Toplam, s.Bekleyen, s.Onaylanan, s.Reddedilen, tutarlar.GetValueOrDefault(s.Id)))
             .OrderByDescending(s => s.OnaylananTutar)
             .ThenBy(s => s.HizmetAdi)
             .ToList();

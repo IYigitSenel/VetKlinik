@@ -41,10 +41,24 @@ public class KlinikDbContext : IdentityDbContext
             .HasForeignKey<MuayeneNotu>(m => m.RandevuId);
 
         modelBuilder.Entity<Hizmet>().Property(h => h.Fiyat).HasPrecision(10, 2);
+        modelBuilder.Entity<Randevu>().Property(r => r.Ucret).HasPrecision(10, 2);
+
+        modelBuilder.Entity<Veteriner>()
+            .HasMany(v => v.Hizmetler).WithMany(h => h.Veterinerler)
+            .UsingEntity<VeterinerHizmet>();
+
+        modelBuilder.Entity<VeterinerHizmet>().HasData(
+            new VeterinerHizmet { VeterinerId = 1, HizmetId = 1 },
+            new VeterinerHizmet { VeterinerId = 1, HizmetId = 2 },
+            new VeterinerHizmet { VeterinerId = 1, HizmetId = 3 },
+            new VeterinerHizmet { VeterinerId = 2, HizmetId = 1 },
+            new VeterinerHizmet { VeterinerId = 2, HizmetId = 2 }
+        );
 
         // Seed verisi: HasData kullanirken Id'ler elle verilir
         modelBuilder.Entity<Klinik>().HasData(
-            new Klinik { Id = 1, Ad = "Pati Veteriner Kliniği", Adres = "Serdivan, Sakarya", Telefon = "0264 000 00 00" }
+            new Klinik { Id = 1, Ad = "Pati Veteriner Kliniği", Adres = "Serdivan, Sakarya", Telefon = "0264 000 00 00",
+                AcilisSaati = new TimeSpan(9, 0, 0), KapanisSaati = new TimeSpan(18, 0, 0) }
         );
 
         modelBuilder.Entity<Veteriner>().HasData(

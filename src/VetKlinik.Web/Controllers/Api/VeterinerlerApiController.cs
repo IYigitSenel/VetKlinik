@@ -29,15 +29,24 @@ public class VeterinerlerApiController : ControllerBase
         return await _db.Veterinerler
             .AsNoTracking()
             .OrderBy(v => v.AdSoyad)
-            .Select(v => new VeterinerDto(
-                v.Id,
-                v.AdSoyad,
-                v.Uzmanlik,
-                v.MusaitlikSaatleri
-                    .OrderBy(m => m.Gun)
-                    .Select(m => new CalismaSaatiDto(m.Gun, m.Baslangic, m.Bitis))
-                    .ToList()))
+            .Select(VeterinerDto.Projeksiyon)
             .ToListAsync();
+    }
+
+    // GET api/veterinerler/uygun?hizmetId=1&tarih=2026-12-21
+    // Seçilen hizmeti veren ve o gün boş saati olan hekimler
+    [HttpGet("uygun")]
+    public async Task<ActionResult<List<UygunVeterinerDto>>> Uygun(int hizmetId, DateTime tarih)
+    {
+        var hizmet = await _db.Hizmetler.FirstOrDefaultAsync(h => h.Id == hizmetId);
+        if (hizmet == null)
+            return BadRequest(new HataDto("Geçerli bir hizmetId girin."));
+
+        var uygunlar = await _servis.UygunVeterinerleriGetirAsync(hizmetId, tarih);
+        return uygunlar
+            .Select(u => new UygunVeterinerDto(u.VeterinerId, u.VeterinerAdi,
+                u.Saatler.Select(s => new MusaitSaatDto(s, s.AddMinutes(hizmet.SureDakika))).ToList()))
+            .ToList();
     }
 
     // GET api/veterinerler/1
@@ -45,15 +54,9 @@ public class VeterinerlerApiController : ControllerBase
     public async Task<ActionResult<VeterinerDto>> Getir(int id)
     {
         var veteriner = await _db.Veterinerler
+            .AsNoTracking()
             .Where(v => v.Id == id)
-            .Select(v => new VeterinerDto(
-                v.Id,
-                v.AdSoyad,
-                v.Uzmanlik,
-                v.MusaitlikSaatleri
-                    .OrderBy(m => m.Gun)
-                    .Select(m => new CalismaSaatiDto(m.Gun, m.Baslangic, m.Bitis))
-                    .ToList()))
+            .Select(VeterinerDto.Projeksiyon)
             .FirstOrDefaultAsync();
 
         if (veteriner == null) return NotFound(new HataDto("Veteriner bulunamadı."));

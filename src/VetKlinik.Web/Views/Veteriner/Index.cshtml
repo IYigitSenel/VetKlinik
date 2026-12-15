@@ -13,6 +13,7 @@
         <tr>
             <th>Ad soyad</th>
             <th>Uzmanlık</th>
+            <th>Verdiği hizmetler</th>
             <th>Klinik</th>
             <th></th>
         </tr>
@@ -23,8 +24,10 @@
             <tr>
                 <td>@v.AdSoyad</td>
                 <td>@v.Uzmanlik</td>
+                <td>@string.Join(", ", v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</td>
                 <td>@v.Klinik?.Ad</td>
                 <td class="text-end">
+                    <a asp-controller="Musaitlik" asp-action="Index" asp-route-veterinerId="@v.Id" class="btn btn-sm btn-outline-secondary">Çalışma saatleri</a>
                     <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                     <form asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline"
                           onsubmit="return confirm('Bu veteriner silinsin mi?');">

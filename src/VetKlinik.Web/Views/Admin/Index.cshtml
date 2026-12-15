@@ -1,0 +1,67 @@
+@model AdminPanelViewModel
+@{
+    ViewData["Title"] = "Yönetim paneli";
+}
+
+<h1 class="h3 mb-3">Yönetim paneli</h1>
+
+<div class="row g-3 mb-4">
+    @foreach (var (baslik, sayi) in new[] { ("Veteriner", Model.Veteriner), ("Hizmet", Model.Hizmet), ("Hayvan", Model.Hayvan), ("Hayvan sahibi", Model.Uye) })
+    {
+        <div class="col-6 col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="fs-2 fw-semibold text-success">@sayi</div>
+                    <div class="text-muted">@baslik</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mb-4 d-flex flex-wrap gap-2">
+    <a asp-controller="Klinik" asp-action="Edit" class="btn btn-outline-success">Klinik bilgileri</a>
+    <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-success">Hizmetler</a>
+    <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-success">Veterinerler ve çalışma saatleri</a>
+    <a asp-controller="Hayvan" asp-action="Index" class="btn btn-outline-success">Hayvanlar ve aşılar</a>
+    <a asp-controller="Randevu" asp-action="Index" class="btn btn-outline-success">Randevular</a>
+</div>
+
+<h2 class="h5">Onay bekleyen randevular</h2>
+@if (!Model.Bekleyenler.Any())
+{
+    <div class="alert alert-info">Onay bekleyen randevu yok.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Tarih</th><th>Hayvan</th><th>Veteriner</th><th>Hizmet</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Bekleyenler)
+            {
+                <tr>
+                    <td>@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@r.Hayvan?.Ad</td>
+                    <td>@r.Veteriner?.AdSoyad</td>
+                    <td>@r.Hizmet?.Ad</td>
+                    <td class="text-end"><a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2 class="h5 mt-4">Hizmetlere göre randevu ve ciro</h2>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Hizmet</th><th>Randevu sayısı</th><th>Onaylanan ciro</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model.Hizmetler)
+        {
+            <tr><td>@h.Ad</td><td>@h.Randevu</td><td>@h.Ciro.ToString("0.##") TL</td></tr>
+        }
+    </tbody>
+</table>

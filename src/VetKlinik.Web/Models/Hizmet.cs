@@ -21,4 +21,6 @@ public class Hizmet
     [Display(Name = "Klinik")]
     public int KlinikId { get; set; }
     public Klinik? Klinik { get; set; }
+
+    public List<Veteriner> Veterinerler { get; set; } = new();
 }

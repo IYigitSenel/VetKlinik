@@ -18,6 +18,7 @@
                     <i class="bi bi-geo-alt-fill me-1"></i>@Model.Klinik.Adres
                     <span class="mx-2">·</span>
                     <i class="bi bi-telephone-fill me-1"></i>@Model.Klinik.Telefon
+                    <span class="mx-2">&middot;</span><i class="bi bi-clock me-1"></i>@Model.Klinik.AcilisSaati.ToString(@"hh\:mm") - @Model.Klinik.KapanisSaati.ToString(@"hh\:mm")
                 </p>
             }
 

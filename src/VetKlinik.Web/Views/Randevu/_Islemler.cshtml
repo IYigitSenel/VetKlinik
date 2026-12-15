@@ -1,0 +1,17 @@
+@model Randevu
+@{
+    // Düzenle / Sil butonları: kural serviste, burada yalnızca gösterilir
+    var yonetici = User.IsInRole("Admin");
+    var sahipYaDaYonetici = yonetici || User.IsInRole("Uye");
+}
+@if (sahipYaDaYonetici && RandevuKurallari.Duzenlenebilir(Model, yonetici))
+{
+    <a asp-controller="Randevu" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+}
+@if (sahipYaDaYonetici && RandevuKurallari.Silinebilir(Model, yonetici))
+{
+    <form asp-controller="Randevu" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
+          onsubmit="return confirm('Randevu silinsin mi?');">
+        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+    </form>
+}

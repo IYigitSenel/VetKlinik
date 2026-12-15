@@ -14,7 +14,26 @@ public record HizmetDto(int Id, string Ad, int SureDakika, decimal Fiyat);
 
 public record CalismaSaatiDto(DayOfWeek Gun, TimeSpan Baslangic, TimeSpan Bitis);
 
-public record VeterinerDto(int Id, string AdSoyad, string? Uzmanlik, List<CalismaSaatiDto> CalismaSaatleri);
+public record VeterinerDto(int Id, string AdSoyad, string? Uzmanlik, List<string> Hizmetler, List<CalismaSaatiDto> CalismaSaatleri)
+{
+    public static readonly Expression<Func<Veteriner, VeterinerDto>> Projeksiyon = v => new VeterinerDto(
+        v.Id,
+        v.AdSoyad,
+        v.Uzmanlik,
+        v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad).ToList(),
+        v.MusaitlikSaatleri
+            .OrderBy(m => m.Gun)
+            .Select(m => new CalismaSaatiDto(m.Gun, m.Baslangic, m.Bitis))
+            .ToList());
+}
+
+public record UygunVeterinerDto(int VeterinerId, string VeterinerAdi, List<MusaitSaatDto> Saatler);
+
+public record AsiKaydiDto(string Ad, DateTime UygulamaTarihi, DateTime? SonrakiTarih);
+
+public record SonrakiDozDto(string Ad, DateTime Tarih, int KalanGun);
+
+public record AsiTakvimiDto(int HayvanId, string HayvanAdi, string? SahipAdi, List<AsiKaydiDto> Gecmis, List<SonrakiDozDto> SonrakiDozlar);
 
 public record MusaitSaatDto(DateTime Baslangic, DateTime Bitis);
 
@@ -29,7 +48,8 @@ public record RandevuDto(
     string VeterinerAdi,
     int HizmetId,
     string HizmetAdi,
-    bool MuayeneNotuVar)
+    bool MuayeneNotuVar,
+    decimal Ucret)
 {
     // LINQ projeksiyonu: sorgu veritabaninda yalnizca gereken kolonlari ceker
     public static readonly Expression<Func<Randevu, RandevuDto>> Projeksiyon = r => new RandevuDto(
@@ -43,7 +63,8 @@ public record RandevuDto(
         r.Veteriner!.AdSoyad,
         r.HizmetId,
         r.Hizmet!.Ad,
-        r.MuayeneNotu != null);
+        r.MuayeneNotu != null,
+        r.Ucret);
 }
 
 public class RandevuOlusturDto

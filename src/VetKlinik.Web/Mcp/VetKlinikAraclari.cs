@@ -25,12 +25,14 @@ public class VetKlinikAraclari
     private readonly KlinikDbContext _db;
     private readonly IRandevuServisi _servis;
     private readonly IHttpContextAccessor _http;
+    private readonly IAsiServisi _asiServisi;
 
-    public VetKlinikAraclari(KlinikDbContext db, IRandevuServisi servis, IHttpContextAccessor http)
+    public VetKlinikAraclari(KlinikDbContext db, IRandevuServisi servis, IHttpContextAccessor http, IAsiServisi asiServisi)
     {
         _db = db;
         _servis = servis;
         _http = http;
+        _asiServisi = asiServisi;
     }
 
     private ClaimsPrincipal Kullanici => _http.HttpContext?.User ?? new ClaimsPrincipal();
@@ -53,14 +55,7 @@ public class VetKlinikAraclari
         return await _db.Veterinerler
             .AsNoTracking()
             .OrderBy(v => v.AdSoyad)
-            .Select(v => new VeterinerDto(
-                v.Id,
-                v.AdSoyad,
-                v.Uzmanlik,
-                v.MusaitlikSaatleri
-                    .OrderBy(m => m.Gun)
-                    .Select(m => new CalismaSaatiDto(m.Gun, m.Baslangic, m.Bitis))
-                    .ToList()))
+            .Select(VeterinerDto.Projeksiyon)
             .ToListAsync();
     }
 
@@ -107,6 +102,32 @@ public class VetKlinikAraclari
         }
 
         return await sorgu.OrderBy(r => r.Baslangic).Select(RandevuDto.Projeksiyon).ToListAsync();
+    }
+
+    [McpServerTool(Name = "uygun_saatler", ReadOnly = true)]
+    [Description("Seçilen hizmet için verilen gün boş olan hekimleri ve saatlerini listeler.")]
+    public async Task<List<UygunVeterinerDto>> UygunSaatler(
+        [Description("Hizmet id'si (hizmetleri_listele ile bulunur)")] int hizmetId,
+        [Description("Gün, yyyy-MM-dd biçiminde (ör. 2026-12-21)")] DateTime tarih)
+    {
+        var hizmet = await _db.Hizmetler.AsNoTracking().FirstOrDefaultAsync(h => h.Id == hizmetId)
+            ?? throw new McpException("Hizmet bulunamadı.");
+
+        var uygunlar = await _servis.UygunVeterinerleriGetirAsync(hizmetId, tarih);
+        return uygunlar
+            .Select(u => new UygunVeterinerDto(u.VeterinerId, u.VeterinerAdi,
+                u.Saatler.Select(s => new MusaitSaatDto(s, s.AddMinutes(hizmet.SureDakika))).ToList()))
+            .ToList();
+    }
+
+    [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
+    [Description("Bir evcil hayvanın geçmiş aşılarını ve sonraki doz tarihlerini döndürür (ör. 'Pamuk'un bir sonraki aşısı ne zaman?'). Üye yalnızca kendi hayvanlarını sorabilir.")]
+    public async Task<List<AsiTakvimiDto>> AsiTakvimi(
+        [Description("Hayvanın adı (ör. Pamuk)")] string hayvanAdi)
+    {
+        var takvim = await _asiServisi.TakvimGetirAsync(Kullanici, hayvanAdi: hayvanAdi);
+        if (takvim.Count == 0) throw new McpException("Bu adda bir hayvan bulunamadı.");
+        return takvim;
     }
 
     [McpServerTool(Name = "randevu_olustur", Destructive = false)]

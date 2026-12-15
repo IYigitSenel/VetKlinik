@@ -7,6 +7,9 @@ public class Randevu
     public DateTime Bitis { get; set; }
     public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
 
+    // Randevu alındığı andaki hizmet ücreti; fiyat sonradan değişse de eski kayıt değişmez
+    public decimal Ucret { get; set; }
+
     public int HayvanId { get; set; }
     public Hayvan? Hayvan { get; set; }
 

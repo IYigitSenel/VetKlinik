@@ -18,5 +18,19 @@
     <span asp-validation-for="KlinikId" class="text-danger"></span>
 </div>
 
+<div class="mb-3">
+    <span class="form-label d-block">Verdiği hizmetler</span>
+    @{
+        var secili = ViewBag.SeciliHizmetler as List<int> ?? new List<int>();
+    }
+    @foreach (var h in (List<Hizmet>)ViewBag.TumHizmetler)
+    {
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="hizmetIds" value="@h.Id" id="hizmet-@h.Id" checked="@secili.Contains(h.Id)" />
+            <label class="form-check-label" for="hizmet-@h.Id">@h.Ad</label>
+        </div>
+    }
+</div>
+
 <button type="submit" class="btn btn-success">Kaydet</button>
 <a asp-action="Index" class="btn btn-link">Vazgeç</a>

@@ -139,12 +139,94 @@ public class RandevuController : Controller
         return View(model);
     }
 
+    [HttpGet]
+    [Authorize(Roles = "Admin,Uye")]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var randevu = await GorunurRandevu(id);
+        if (randevu == null) return NotFound();
+
+        if (!RandevuKurallari.Duzenlenebilir(randevu, User.IsInRole(IdentitySeed.AdminRolu)))
+        {
+            TempData["Hata"] = "Bu randevu artık değiştirilemez.";
+            return RedirectToAction(nameof(Detay), new { id });
+        }
+
+        await ListeleriHazirla();
+        ViewBag.RandevuId = id;
+        return View(new RandevuOlusturViewModel
+        {
+            HayvanId = randevu.HayvanId,
+            VeterinerId = randevu.VeterinerId,
+            HizmetId = randevu.HizmetId,
+            Baslangic = randevu.Baslangic
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Uye")]
+    public async Task<IActionResult> Edit(int id, RandevuOlusturViewModel model)
+    {
+        // Üye başkasının randevusunu ya da hayvanını kullanamaz
+        if (await GorunurRandevu(id) == null) return NotFound();
+        if (model.HayvanId > 0 && !await _db.Hayvanlar.GorebilecegiHayvanlar(User).AnyAsync(h => h.Id == model.HayvanId))
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            var sonuc = await _servis.GuncelleAsync(id, model.HayvanId, model.VeterinerId, model.HizmetId,
+                model.Baslangic!.Value, User.IsInRole(IdentitySeed.AdminRolu));
+            if (sonuc.Basarili)
+            {
+                TempData["Bilgi"] = "Randevu güncellendi, yeniden onay bekliyor.";
+                return RedirectToAction(nameof(Detay), new { id });
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Hata!);
+        }
+
+        await ListeleriHazirla();
+        ViewBag.RandevuId = id;
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Uye")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        if (await GorunurRandevu(id) == null) return NotFound();
+
+        var sonuc = await _servis.SilAsync(id, User.IsInRole(IdentitySeed.AdminRolu));
+        if (sonuc.Basarili)
+        {
+            TempData["Bilgi"] = "Randevu silindi.";
+        }
+        else
+        {
+            TempData["Hata"] = sonuc.Hata;
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    private Task<Randevu?> GorunurRandevu(int id) =>
+        _db.Randevular
+            .AsNoTracking()
+            .GorebilecegiRandevular(User)
+            .Include(r => r.MuayeneNotu)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
     // Formdaki "müsait saatler" butonu için: seçilen veteriner, hizmet ve gündeki boş saatler
     [HttpGet]
     [Authorize(Roles = "Admin,Uye")]
-    public async Task<IActionResult> MusaitSaatler(int veterinerId, int hizmetId, DateTime tarih)
+    public async Task<IActionResult> MusaitSaatler(int veterinerId, int hizmetId, DateTime tarih, int? haricId = null)
     {
-        var saatler = await _servis.MusaitSaatleriGetirAsync(veterinerId, hizmetId, tarih);
+        // Düzenlenen randevunun kendi saati boş sayılır (yalnızca görebildiği bir randevuysa)
+        if (haricId != null && await GorunurRandevu(haricId.Value) == null) haricId = null;
+
+        var saatler = await _servis.MusaitSaatleriGetirAsync(veterinerId, hizmetId, tarih, haricId);
         return Json(saatler.Select(s => new { deger = s.ToString("yyyy-MM-ddTHH:mm"), metin = s.ToString("HH:mm") }));
     }
 

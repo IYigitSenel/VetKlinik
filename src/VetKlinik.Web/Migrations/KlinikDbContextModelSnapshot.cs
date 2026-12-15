@@ -360,16 +360,25 @@ namespace VetKlinik.Web.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<TimeSpan>("AcilisSaati")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Adres")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeSpan>("KapanisSaati")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Telefon")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -380,8 +389,10 @@ namespace VetKlinik.Web.Migrations
                         new
                         {
                             Id = 1,
+                            AcilisSaati = new TimeSpan(0, 9, 0, 0, 0),
                             Ad = "Pati Veteriner Kliniği",
                             Adres = "Serdivan, Sakarya",
+                            KapanisSaati = new TimeSpan(0, 18, 0, 0, 0),
                             Telefon = "0264 000 00 00"
                         });
                 });
@@ -474,6 +485,10 @@ namespace VetKlinik.Web.Migrations
                     b.Property<int>("HizmetId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal>("Ucret")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("VeterinerId")
                         .HasColumnType("INTEGER");
 
@@ -555,6 +570,48 @@ namespace VetKlinik.Web.Migrations
                             AdSoyad = "Dr. Mehmet Kaya",
                             KlinikId = 1,
                             Uzmanlik = "Cerrahi"
+                        });
+                });
+
+            modelBuilder.Entity("VetKlinik.Web.Models.VeterinerHizmet", b =>
+                {
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("HizmetId", "VeterinerId");
+
+                    b.HasIndex("VeterinerId");
+
+                    b.ToTable("VeterinerHizmet");
+
+                    b.HasData(
+                        new
+                        {
+                            HizmetId = 1,
+                            VeterinerId = 1
+                        },
+                        new
+                        {
+                            HizmetId = 2,
+                            VeterinerId = 1
+                        },
+                        new
+                        {
+                            HizmetId = 3,
+                            VeterinerId = 1
+                        },
+                        new
+                        {
+                            HizmetId = 1,
+                            VeterinerId = 2
+                        },
+                        new
+                        {
+                            HizmetId = 2,
+                            VeterinerId = 2
                         });
                 });
 
@@ -698,6 +755,21 @@ namespace VetKlinik.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("VetKlinik.Web.Models.VeterinerHizmet", b =>
+                {
+                    b.HasOne("VetKlinik.Web.Models.Hizmet", null)
+                        .WithMany()
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinik.Web.Models.Veteriner", null)
+                        .WithMany()
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("VetKlinik.Web.Models.Hayvan", b =>

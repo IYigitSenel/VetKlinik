@@ -20,7 +20,7 @@ public class VeterinerController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var veterinerler = await _db.Veterinerler.Include(v => v.Klinik).OrderBy(v => v.AdSoyad).ToListAsync();
+        var veterinerler = await _db.Veterinerler.Include(v => v.Klinik).Include(v => v.Hizmetler).OrderBy(v => v.AdSoyad).ToListAsync();
         return View(veterinerler);
     }
 
@@ -33,16 +33,18 @@ public class VeterinerController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("AdSoyad,Uzmanlik,KlinikId")] Veteriner veteriner)
+    public async Task<IActionResult> Create([Bind("AdSoyad,Uzmanlik,KlinikId")] Veteriner veteriner, List<int> hizmetIds)
     {
         await KlinikKontrolEt(veteriner.KlinikId);
 
         if (!ModelState.IsValid)
         {
             await KlinikListesiHazirla();
+            ViewBag.SeciliHizmetler = hizmetIds;
             return View(veteriner);
         }
 
+        veteriner.Hizmetler = await SeciliHizmetleriGetir(hizmetIds, veteriner.KlinikId);
         _db.Veterinerler.Add(veteriner);
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
@@ -51,20 +53,21 @@ public class VeterinerController : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-        var veteriner = await _db.Veterinerler.FindAsync(id);
+        var veteriner = await _db.Veterinerler.Include(v => v.Hizmetler).FirstOrDefaultAsync(v => v.Id == id);
         if (veteriner == null) return NotFound();
 
         await KlinikListesiHazirla();
+        ViewBag.SeciliHizmetler = veteriner.Hizmetler.Select(h => h.Id).ToList();
         return View(veteriner);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,AdSoyad,Uzmanlik,KlinikId")] Veteriner model)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,AdSoyad,Uzmanlik,KlinikId")] Veteriner model, List<int> hizmetIds)
     {
         if (id != model.Id) return NotFound();
 
-        var veteriner = await _db.Veterinerler.FindAsync(id);
+        var veteriner = await _db.Veterinerler.Include(v => v.Hizmetler).FirstOrDefaultAsync(v => v.Id == id);
         if (veteriner == null) return NotFound();
 
         await KlinikKontrolEt(model.KlinikId);
@@ -72,12 +75,15 @@ public class VeterinerController : Controller
         if (!ModelState.IsValid)
         {
             await KlinikListesiHazirla();
+            ViewBag.SeciliHizmetler = hizmetIds;
             return View(model);
         }
 
         veteriner.AdSoyad = model.AdSoyad;
         veteriner.Uzmanlik = model.Uzmanlik;
         veteriner.KlinikId = model.KlinikId;
+        veteriner.Hizmetler.Clear();
+        veteriner.Hizmetler.AddRange(await SeciliHizmetleriGetir(hizmetIds, model.KlinikId));
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
@@ -111,8 +117,13 @@ public class VeterinerController : Controller
         }
     }
 
+    // Yalnızca veterinerin kliniğine ait hizmetler seçilebilir
+    private Task<List<Hizmet>> SeciliHizmetleriGetir(List<int> hizmetIds, int klinikId) =>
+        _db.Hizmetler.Where(h => hizmetIds.Contains(h.Id) && h.KlinikId == klinikId).ToListAsync();
+
     private async Task KlinikListesiHazirla()
     {
+        ViewBag.TumHizmetler = await _db.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
         ViewBag.Klinikler = new SelectList(await _db.Klinikler.OrderBy(k => k.Ad).ToListAsync(), "Id", "Ad");
     }
 }

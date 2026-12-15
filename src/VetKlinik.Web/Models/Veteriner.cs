@@ -23,5 +23,6 @@ public class Veteriner
     public Klinik? Klinik { get; set; }
 
     public List<MusaitlikSaati> MusaitlikSaatleri { get; set; } = new();
+    public List<Hizmet> Hizmetler { get; set; } = new();
     public List<Randevu> Randevular { get; set; } = new();
 }

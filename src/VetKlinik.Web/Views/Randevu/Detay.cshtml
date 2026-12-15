@@ -31,7 +31,12 @@
 
             <dt class="col-sm-3">Hizmet</dt>
             <dd class="col-sm-9">@Model.Hizmet?.Ad (@Model.Hizmet?.SureDakika dk)</dd>
+
+            <dt class="col-sm-3">Ücret</dt>
+            <dd class="col-sm-9">@Model.Ucret.ToString("0.##") TL</dd>
         </dl>
+
+        <div class="mt-3"><partial name="_Islemler" model="Model" /></div>
 
         @if (karar)
         {

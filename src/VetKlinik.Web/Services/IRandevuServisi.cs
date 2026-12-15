@@ -18,15 +18,28 @@ public record RandevuSonucu(bool Basarili, string? Hata, Randevu? Randevu, Rande
     public static RandevuSonucu Hatali(string mesaj, RandevuHataTuru tur = RandevuHataTuru.Gecersiz) => new(false, mesaj, null, tur);
 }
 
-// Randevu is kurallari burada toplanir. Controller (web) ve ileride MCP sunucusu
+// Bir veterinerin belirli gundeki bos saatleri
+public record VeterinerSaatleri(int VeterinerId, string VeterinerAdi, List<DateTime> Saatler);
+
+// Randevu is kurallari burada toplanir. Web sayfalari, REST API ve MCP sunucusu
 // ayni servisi kullanir, boylece kurallar tek yerde kalir.
 public interface IRandevuServisi
 {
-    // Belirli gunde, veterinerin hizmet suresine uyan bos baslangic saatlerini dondurur
-    Task<List<DateTime>> MusaitSaatleriGetirAsync(int veterinerId, int hizmetId, DateTime tarih);
+    // Belirli gunde, veterinerin hizmet suresine uyan bos baslangic saatlerini dondurur.
+    // haricRandevuId: duzenlenen randevunun kendi saati dolu sayilmasin diye
+    Task<List<DateTime>> MusaitSaatleriGetirAsync(int veterinerId, int hizmetId, DateTime tarih, int? haricRandevuId = null);
+
+    // Hizmeti veren ve o gun bos saati olan tum veterinerler
+    Task<List<VeterinerSaatleri>> UygunVeterinerleriGetirAsync(int hizmetId, DateTime tarih);
 
     // Kurallari kontrol edip randevuyu "Bekliyor" durumunda olusturur
     Task<RandevuSonucu> OlusturAsync(int hayvanId, int veterinerId, int hizmetId, DateTime baslangic);
+
+    // Randevuyu degistirir; degisen randevu yeniden onay bekler. yonetici: Admin mi?
+    Task<RandevuSonucu> GuncelleAsync(int randevuId, int hayvanId, int veterinerId, int hizmetId, DateTime baslangic, bool yonetici);
+
+    // Randevuyu siler (iptal). yonetici: Admin mi?
+    Task<RandevuSonucu> SilAsync(int randevuId, bool yonetici);
 
     // Bekleyen randevuyu Onaylandi ya da Reddedildi yapar
     Task<RandevuSonucu> DurumDegistirAsync(int randevuId, RandevuDurumu yeniDurum);

@@ -21,7 +21,7 @@
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100 bg-body-tertiary">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
+    <nav class="navbar navbar-expand-xl navbar-dark bg-success shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index"><i class="bi bi-heart-pulse-fill me-1"></i>VetKlinik</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">
@@ -31,6 +31,7 @@
                 <ul class="navbar-nav me-auto">
                     @if (User.IsInRole("Admin"))
                     {
+                        <li class="nav-item"><a class="nav-link @Aktif("Admin")" asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2 me-1"></i>Panel</a></li>
                         <li class="nav-item"><a class="nav-link @Aktif("Hizmet")" asp-controller="Hizmet" asp-action="Index"><i class="bi bi-clipboard2-pulse me-1"></i>Hizmetler</a></li>
                         <li class="nav-item"><a class="nav-link @Aktif("Veteriner")" asp-controller="Veteriner" asp-action="Index"><i class="bi bi-person-badge me-1"></i>Veterinerler</a></li>
                         <li class="nav-item"><a class="nav-link @Aktif("Hayvan")" asp-controller="Hayvan" asp-action="Index"><i class="bi bi-heart me-1"></i>Hayvanlar</a></li>
@@ -47,11 +48,11 @@
                         <li class="nav-item"><a class="nav-link @Aktif("Randevu")" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar-check me-1"></i>Randevularım</a></li>
                     }
                 </ul>
-                <ul class="navbar-nav ms-auto align-items-lg-center">
+                <ul class="navbar-nav ms-auto align-items-xl-center">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="ApiAnahtari"><i class="bi bi-key me-1"></i>API anahtarı</a></li>
-                        <li class="nav-item"><span class="navbar-text me-lg-3"><i class="bi bi-person-circle me-1"></i>@User.Identity.Name</span></li>
+                        <li class="nav-item"><span class="navbar-text me-xl-3"><i class="bi bi-person-circle me-1"></i>@User.Identity.Name</span></li>
                         <li class="nav-item">
                             <form asp-controller="Account" asp-action="Logout" method="post">
                                 <button type="submit" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right me-1"></i>Çıkış</button>

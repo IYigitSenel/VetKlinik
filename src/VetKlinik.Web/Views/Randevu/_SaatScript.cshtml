@@ -1,0 +1,29 @@
+<script>
+    // Veteriner, hizmet ve gün seçiliyse boş saatleri getirir; tıklanan saat forma yazılır
+    document.getElementById('musaitBtn').addEventListener('click', async function () {
+        var vet = document.getElementById('VeterinerId').value;
+        var hizmet = document.getElementById('HizmetId').value;
+        var giris = document.getElementById('Baslangic');
+        var kutu = document.getElementById('saatler');
+        kutu.innerHTML = '';
+        if (vet === '0' || hizmet === '0' || !giris.value) {
+            kutu.textContent = 'Önce veteriner, hizmet ve tarih seçin.';
+            return;
+        }
+        var tarih = giris.value.substring(0, 10);
+        var yanit = await fetch('/Randevu/MusaitSaatler?veterinerId=' + vet + '&hizmetId=' + hizmet + '&tarih=' + tarih + '&haricId=@ViewBag.RandevuId');
+        var saatler = await yanit.json();
+        if (saatler.length === 0) {
+            kutu.textContent = 'Bu gün için müsait saat yok.';
+            return;
+        }
+        saatler.forEach(function (s) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-outline-success btn-sm';
+            b.textContent = s.metin;
+            b.addEventListener('click', function () { giris.value = s.deger; });
+            kutu.appendChild(b);
+        });
+    });
+</script>

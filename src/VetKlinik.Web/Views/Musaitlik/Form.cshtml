@@ -1,0 +1,43 @@
+@model MusaitlikSaati
+@{
+    var veteriner = (Veteriner)ViewBag.Veteriner;
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni saat aralığı" : "Saat aralığını düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+        <p class="text-muted">@veteriner.AdSoyad</p>
+
+        <form asp-action="@(yeni ? "Create" : "Edit")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="VeterinerId" />
+
+            <div class="mb-3">
+                <label asp-for="Gun" class="form-label"></label>
+                <select asp-for="Gun" class="form-select">
+                    @foreach (var gun in GunAdlari.Sirali)
+                    {
+                        <option value="@gun" selected="@(gun == Model.Gun)">@gun.Turkce()</option>
+                    }
+                </select>
+                <span asp-validation-for="Gun" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Baslangic" class="form-label"></label>
+                <input asp-for="Baslangic" type="time" class="form-control" required />
+                <span asp-validation-for="Baslangic" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Bitis" class="form-label"></label>
+                <input asp-for="Bitis" type="time" class="form-control" required />
+                <span asp-validation-for="Bitis" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" asp-route-veterinerId="@Model.VeterinerId" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>

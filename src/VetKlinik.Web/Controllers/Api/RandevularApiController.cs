@@ -83,6 +83,37 @@ public class RandevularApiController : ControllerBase
         return (await RandevuDtoGetir(id))!;
     }
 
+    // PUT api/randevular/5   gövde POST ile aynı; değişen randevu yeniden onay bekler
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin,Uye")]
+    public async Task<ActionResult<RandevuDto>> Guncelle(int id, RandevuOlusturDto istek)
+    {
+        if (!await _db.Randevular.GorebilecegiRandevular(User).AnyAsync(r => r.Id == id))
+            return NotFound(new HataDto("Randevu bulunamadı."));
+        if (!await _db.Hayvanlar.GorebilecegiHayvanlar(User).AnyAsync(h => h.Id == istek.HayvanId))
+            return NotFound(new HataDto("Hayvan bulunamadı."));
+
+        var sonuc = await _servis.GuncelleAsync(id, istek.HayvanId, istek.VeterinerId, istek.HizmetId,
+            istek.Baslangic!.Value, User.IsInRole(IdentitySeed.AdminRolu));
+        if (!sonuc.Basarili) return HataSonucu(sonuc);
+
+        return (await RandevuDtoGetir(id))!;
+    }
+
+    // DELETE api/randevular/5  -> 204 No Content
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin,Uye")]
+    public async Task<IActionResult> Sil(int id)
+    {
+        if (!await _db.Randevular.GorebilecegiRandevular(User).AnyAsync(r => r.Id == id))
+            return NotFound(new HataDto("Randevu bulunamadı."));
+
+        var sonuc = await _servis.SilAsync(id, User.IsInRole(IdentitySeed.AdminRolu));
+        if (!sonuc.Basarili) return HataSonucu(sonuc);
+
+        return NoContent();
+    }
+
     private Task<RandevuDto?> RandevuDtoGetir(int id) =>
         _db.Randevular
             .AsNoTracking()

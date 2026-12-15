@@ -26,6 +26,7 @@ builder.Services.AddDbContext<KlinikDbContext>(options =>
 
 // Is kurallari servis katmani (web ve ileride MCP ayni servisi kullanir)
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
+builder.Services.AddScoped<IAsiServisi, AsiServisi>();
 
 // Identity: kullanici, sifre ve rol yonetimi. Odevdeki admin sifresi "sau" oldugu icin sifre kurallari gevsetildi.
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
