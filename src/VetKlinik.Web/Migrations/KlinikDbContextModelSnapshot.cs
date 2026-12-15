@@ -560,14 +560,14 @@ namespace VetKlinik.Web.Migrations
                         new
                         {
                             Id = 1,
-                            AdSoyad = "Dr. Ayşe Yılmaz",
+                            AdSoyad = "Dr. Ahmet Onur Bal",
                             KlinikId = 1,
                             Uzmanlik = "Kedi ve köpek hastalıkları"
                         },
                         new
                         {
                             Id = 2,
-                            AdSoyad = "Dr. Mehmet Kaya",
+                            AdSoyad = "Dr. Yiğit Şenel",
                             KlinikId = 1,
                             Uzmanlik = "Cerrahi"
                         });

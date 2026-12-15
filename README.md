@@ -270,8 +270,8 @@ erDiagram
 
 **Seed verisi** (`HasData` ile migration'da): 1 klinik ("Pati Veteriner Kliniği"), 2 veteriner, 3 hizmet
 (genel muayene, aşı uygulaması, tırnak ve tüy bakımı), klinik saatleri (09:00–18:00), veterinerlerin verdiği
-hizmetler (Dr. Ayşe Yılmaz: üçü de, Dr. Mehmet Kaya: muayene ve aşı) ve çalışma saatleri
-(Dr. Ayşe Yılmaz: pazartesi 09:00–17:00, Dr. Mehmet Kaya: salı 10:00–18:00).
+hizmetler (Dr. Ahmet Onur Bal: üçü de, Dr. Yiğit Şenel: muayene ve aşı) ve çalışma saatleri
+(Dr. Ahmet Onur Bal: pazartesi 09:00–17:00, Dr. Yiğit Şenel: salı 10:00–18:00).
 
 ## Kurulum ve çalıştırma
 
@@ -300,8 +300,8 @@ Yeni migration eklemek için (geliştirici): `dotnet ef migrations add AdiniVer 
 | Rol | E-posta | Şifre |
 |---|---|---|
 | **Admin** | `b251210370@sakarya.edu.tr` | `sau` (ödev gereği) |
-| **Veteriner** | `ayse.yilmaz@vetklinik.com` | `sau` |
-| **Veteriner** | `mehmet.kaya@vetklinik.com` | `sau` |
+| **Veteriner** | `ahmet.bal@vetklinik.com` | `sau` |
+| **Veteriner** | `yigit.senel@vetklinik.com` | `sau` |
 | **Üye** | "Kayıt ol" sayfasından kendiniz oluşturun | |
 
 Kayıt olan herkes otomatik olarak **Üye** rolünü alır ve kendisine bağlı bir "Sahip" kaydı oluşturulur.
@@ -311,8 +311,8 @@ Demo şifreleri yalnızca geliştirme ve değerlendirme içindir; gerçek bir or
 **Hızlı deneme akışı:**
 
 1. Üye olarak kayıt ol, **Hayvanlarım**'dan bir hayvan ekle.
-2. **Randevu al** sayfasında veteriner (Ayşe Yılmaz → pazartesi), hizmet ve gün seç, **Müsait saatleri göster** ile saat seç.
-3. Çıkış yapıp `ayse.yilmaz@vetklinik.com` ile gir, **Randevular**'dan randevuyu onayla, **Detay**'dan muayene notu yaz.
+2. **Randevu al** sayfasında veteriner (Ahmet Onur Bal → pazartesi), hizmet ve gün seç, **Müsait saatleri göster** ile saat seç.
+3. Çıkış yapıp `ahmet.bal@vetklinik.com` ile gir, **Randevular**'dan randevuyu onayla, **Detay**'dan muayene notu yaz.
 4. Üye hesabına dönüp randevunun durumunu ve notu gör.
 
 ## Randevu kuralları
@@ -426,7 +426,7 @@ Content-Type: application/json; charset=utf-8
   "hayvanId": 1,
   "hayvanAdi": "Pamuk",
   "veterinerId": 1,
-  "veterinerAdi": "Dr. Ayşe Yılmaz",
+  "veterinerAdi": "Dr. Ahmet Onur Bal",
   "hizmetId": 1,
   "hizmetAdi": "Genel muayene",
   "muayeneNotuVar": false,
@@ -476,7 +476,7 @@ claude mcp add -s user --transport http vetklinik http://localhost:5000/mcp --he
 claude mcp list
 ```
 
-Ardından örneğin şunlar sorulabilir: "Hizmetleri listele", "Pazartesi Dr. Ayşe'nin boş saatleri neler?",
+Ardından örneğin şunlar sorulabilir: "Hizmetleri listele", "Pazartesi Dr. Ahmet'in boş saatleri neler?",
 "Pamuk'un bir sonraki aşısı ne zaman?", "Pamuk için pazartesi 11:00'e genel muayene randevusu al".
 
 <!-- MCP istemcisinden çağrı ekran görüntüleri buraya eklenecek -->

@@ -57,8 +57,8 @@ public static class IdentitySeed
     // Veteriner.KullaniciId alanina baglanir. Boylece veteriner kendi randevularini gorur.
     private static readonly (int VeterinerId, string Eposta)[] VeterinerHesaplari =
     {
-        (1, "ayse.yilmaz@vetklinik.com"),
-        (2, "mehmet.kaya@vetklinik.com")
+        (1, "ahmet.bal@vetklinik.com"),
+        (2, "yigit.senel@vetklinik.com")
     };
     private const string VeterinerSifre = "sau";
 

@@ -62,8 +62,8 @@ public class KlinikDbContext : IdentityDbContext
         );
 
         modelBuilder.Entity<Veteriner>().HasData(
-            new Veteriner { Id = 1, AdSoyad = "Dr. Ayşe Yılmaz", Uzmanlik = "Kedi ve köpek hastalıkları", KlinikId = 1 },
-            new Veteriner { Id = 2, AdSoyad = "Dr. Mehmet Kaya", Uzmanlik = "Cerrahi", KlinikId = 1 }
+            new Veteriner { Id = 1, AdSoyad = "Dr. Ahmet Onur Bal", Uzmanlik = "Kedi ve köpek hastalıkları", KlinikId = 1 },
+            new Veteriner { Id = 2, AdSoyad = "Dr. Yiğit Şenel", Uzmanlik = "Cerrahi", KlinikId = 1 }
         );
 
         modelBuilder.Entity<Hizmet>().HasData(
