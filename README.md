@@ -31,7 +31,9 @@ randevularını yöneten bir web uygulaması. Aynı iş kuralları üç yoldan k
 
 ## Özellikler
 
-- **Klinik yönetimi:** klinik, hizmet (süre ve fiyatıyla), veteriner ve veterinerlerin haftalık çalışma saatleri.
+- **Klinik yönetimi:** klinik bilgileri ve çalışma saatleri, hizmetler (süre ve ücretiyle), veterinerler
+  (uzmanlık ve **verebildiği hizmetler**) ve veterinerlerin haftalık müsaitlik saatleri.
+- **Yönetim paneli:** özet sayılar, onay bekleyen randevular ve hizmet bazında ciro.
 - **Hayvan sahibi ve hayvan:** sahip, hayvan (tür, ırk, doğum tarihi, kilo) ve aşı kayıtları (bir sonraki aşı tarihiyle).
 - **Randevu sistemi:** üyeler müsait saatlere randevu alır; sistem çalışma saatlerini ve çakışmaları kontrol eder.
   Randevular **Bekliyor → Onaylandı / Reddedildi** durumlarından geçer.
@@ -45,13 +47,16 @@ randevularını yöneten bir web uygulaması. Aynı iş kuralları üç yoldan k
 
 | İşlem | Admin | Veteriner | Üye |
 |---|:---:|:---:|:---:|
-| Hizmet ve veteriner yönetimi (ekle, düzenle, sil) | ✔ | | |
+| Hizmet, veteriner ve çalışma saati yönetimi (ekle, düzenle, sil) | ✔ | | |
+| Klinik bilgileri ve yönetim paneli | ✔ | | |
 | Hayvanları görme | hepsi | hepsi | yalnızca kendi |
 | Hayvan ekleme, düzenleme, silme | ✔ | | ✔ (kendi) |
 | Aşı kaydı ekleme, düzenleme, silme | ✔ | ✔ | |
 | Aşıları görme | hepsi | hepsi | yalnızca kendi hayvanının |
 | Randevu alma | ✔ | | ✔ (kendi hayvanı için) |
 | Randevuları görme | hepsi | kendisine gelenler | kendi hayvanlarının |
+| Randevu düzenleme | ✔ (notu olmayan) | | ✔ (bekleyen) |
+| Randevu silme / iptal | ✔ | | ✔ (geçmiş onaylı ve notlu olanlar hariç) |
 | Randevu onaylama / reddetme | ✔ | ✔ (kendisine gelenler) | |
 | Muayene notu yazma | | ✔ (kendi randevusu) | |
 | Muayene notunu okuma | ✔ | ✔ | ✔ (kendi hayvanının) |
@@ -76,6 +81,10 @@ randevularını yöneten bir web uygulaması. Aynı iş kuralları üç yoldan k
 
 ![Randevu alma formu](docs/screenshots/randevu-al.png)
 
+**Üye: randevu listesi (bekleyen randevu düzenlenebilir ve silinebilir)**
+
+![Üye randevu listesi](docs/screenshots/randevularim.png)
+
 **Veteriner: bekleyen randevuları onaylama / reddetme**
 
 ![Veteriner randevu listesi](docs/screenshots/veteriner-randevular.png)
@@ -83,6 +92,18 @@ randevularını yöneten bir web uygulaması. Aynı iş kuralları üç yoldan k
 **Veteriner: onaylı randevuya muayene notu**
 
 ![Muayene notu](docs/screenshots/muayene-notu.png)
+
+**Admin: yönetim paneli**
+
+![Yönetim paneli](docs/screenshots/admin-panel.png)
+
+**Admin: veterinerler ve verdikleri hizmetler**
+
+![Veterinerler](docs/screenshots/admin-veterinerler.png)
+
+**Admin: veterinerin çalışma saatleri**
+
+![Çalışma saatleri](docs/screenshots/calisma-saatleri.png)
 
 **Admin: hizmet yönetimi**
 
@@ -100,14 +121,14 @@ randevularını yöneten bir web uygulaması. Aynı iş kuralları üç yoldan k
 
 ```
 Tarayıcı ──► MVC Controller'lar ──┐
-                                   ├──►  Servis katmanı (IRandevuServisi)  ──►  KlinikDbContext (EF Core)  ──►  SQLite
+                                   ├──►  Servis katmanı (Randevu, Aşı)  ──►  KlinikDbContext (EF Core)  ──►  SQLite
 REST istemcisi ──► API Controller'lar ┤        iş kuralları burada
                                    │
 MCP istemcisi ──► MCP araçları ───┘
 ```
 
-- **Servis katmanı** ([`Services/`](src/VetKlinik.Web/Services)): müsait saat hesabı, çakışma kontrolü, durum geçişleri
-  ve muayene notu kuralları tek yerde durur. Web, API ve MCP aynı kodu çağırır; kural bir kez yazılır, üç yerde geçerli olur.
+- **Servis katmanı** ([`Services/`](src/VetKlinik.Web/Services)): müsait saat hesabı, çakışma kontrolü, durum geçişleri,
+  düzenleme/silme kuralları, muayene notu ve aşı takvimi tek yerde durur. Web, API ve MCP aynı kodu çağırır; kural bir kez yazılır, üç yerde geçerli olur.
 - **Görünürlük kuralları** ([`Data/*SorguExtensions.cs`](src/VetKlinik.Web/Data)): "bu kullanıcı hangi kayıtları görebilir?"
   sorusu IQueryable uzantılarıyla tek yerde cevaplanır. Listeler, detaylar, API ve MCP aynı sorguyu kullanır.
 - **DTO'lar** ([`Dtos/`](src/VetKlinik.Web/Dtos)): API entity'leri doğrudan dönmez; iç alanlar dışarı sızmaz.
@@ -116,7 +137,7 @@ MCP istemcisi ──► MCP araçları ───┘
 
 ```
 src/VetKlinik.Web/
-├── Controllers/        MVC controller'ları (Account, Hayvan, Asi, Hizmet, Veteriner, Randevu, Home)
+├── Controllers/        MVC controller'ları (Account, Admin, Klinik, Hizmet, Veteriner, Musaitlik, Hayvan, Asi, Randevu, Home)
 │   └── Api/            REST API controller'ları
 ├── Data/               KlinikDbContext, IdentitySeed, görünürlük sorgu uzantıları
 ├── Dtos/               API veri aktarım nesneleri
@@ -124,7 +145,7 @@ src/VetKlinik.Web/
 ├── Mcp/                MCP araçları
 ├── Migrations/         EF Core migration'ları
 ├── Models/             Entity sınıfları
-├── Services/           İş kuralları (randevu servisi)
+├── Services/           İş kuralları (randevu ve aşı servisleri)
 ├── ViewModels/         Form ve sayfa modelleri
 └── Views/              Razor görünümleri
 ```
@@ -137,6 +158,8 @@ erDiagram
     Klinik ||--o{ Hizmet : "sunar"
     Veteriner ||--o{ MusaitlikSaati : "çalışma saati"
     Veteriner ||--o{ Randevu : "karşılar"
+    Veteriner ||--o{ VeterinerHizmet : "verir"
+    Hizmet ||--o{ VeterinerHizmet : "verilir"
     Hizmet ||--o{ Randevu : "için alınır"
     Sahip ||--o{ Hayvan : "sahiptir"
     Hayvan ||--o{ Asi : "aşılanır"
@@ -151,6 +174,12 @@ erDiagram
         string Ad
         string Adres
         string Telefon
+        time AcilisSaati
+        time KapanisSaati
+    }
+    VeterinerHizmet {
+        int VeterinerId PK
+        int HizmetId PK
     }
     Veteriner {
         int Id PK
@@ -201,6 +230,7 @@ erDiagram
         datetime Baslangic
         datetime Bitis
         int Durum "Bekliyor, Onaylandi, Reddedildi"
+        decimal Ucret "alındığı andaki ücret"
         int HayvanId FK
         int VeterinerId FK
         int HizmetId FK
@@ -229,6 +259,9 @@ erDiagram
 - `Randevu → Veteriner` ve `Randevu → Hizmet` ilişkilerinde silme davranışı **Restrict**'tir: randevusu olan
   bir veteriner ya da hizmet silinemez, arayüz bunu kullanıcıya hata mesajı olarak gösterir.
 - `Randevu ↔ MuayeneNotu` birebirdir (bir randevunun en fazla bir notu olur).
+- `Veteriner ↔ Hizmet` çoktan çoğadır (`VeterinerHizmet` ara tablosu): bir hekime yalnızca verdiği hizmet için
+  randevu alınabilir.
+- `Randevu.Ucret` randevu alındığı anda hizmetten kopyalanır; fiyat sonradan değişse de eski kayıt ve ciro değişmez.
 - `KullaniciId` alanları Identity kullanıcısına **mantıksal** bağdır (veritabanı yabancı anahtarı değildir);
   bir kullanıcının hangi sahip/veteriner kaydına karşılık geldiğini gösterir.
 - `ApiAnahtari` tablosunda anahtarın kendisi değil yalnızca **SHA-256 özeti** saklanır.
@@ -236,7 +269,8 @@ erDiagram
   kullanıcı tablosuyla gösterilmiştir.
 
 **Seed verisi** (`HasData` ile migration'da): 1 klinik ("Pati Veteriner Kliniği"), 2 veteriner, 3 hizmet
-(genel muayene, aşı uygulaması, tırnak ve tüy bakımı) ve veterinerlerin çalışma saatleri
+(genel muayene, aşı uygulaması, tırnak ve tüy bakımı), klinik saatleri (09:00–18:00), veterinerlerin verdiği
+hizmetler (Dr. Ayşe Yılmaz: üçü de, Dr. Mehmet Kaya: muayene ve aşı) ve çalışma saatleri
 (Dr. Ayşe Yılmaz: pazartesi 09:00–17:00, Dr. Mehmet Kaya: salı 10:00–18:00).
 
 ## Kurulum ve çalıştırma
@@ -286,8 +320,13 @@ Demo şifreleri yalnızca geliştirme ve değerlendirme içindir; gerçek bir or
 Kurallar [`RandevuServisi`](src/VetKlinik.Web/Services/RandevuServisi.cs) içindedir:
 
 - Geçmiş bir zamana randevu alınamaz.
-- Veteriner ile hizmet aynı kliniğe ait olmalıdır.
-- Randevu, veterinerin o güne ait **çalışma saatleri içine** tamamen sığmalıdır (başlangıç + hizmet süresi ≤ mesai bitişi).
+- Seçilen veteriner o hizmeti **veriyor** olmalıdır.
+- Randevu, veterinerin o güne ait **çalışma saatleri** ile **klinik çalışma saatlerinin** kesişimine tamamen
+  sığmalıdır (başlangıç + hizmet süresi ≤ kapanış).
+- **Düzenleme:** üye yalnızca bekleyen randevusunu değiştirir; admin onaylı olanı da değiştirebilir. Değişen randevu
+  yeniden **Bekliyor** olur. Muayene notu yazılmış randevu değiştirilemez.
+- **Silme (iptal):** üye kendi randevusunu iptal edebilir; geçmişteki onaylı ve muayene notu olan kayıtlar korunur.
+  Admin her randevuyu silebilir.
 - **Çakışma kontrolü:** aynı veterinerin (ve aynı hayvanın) reddedilmemiş bir randevusuyla zaman aralığı
   kesişmemelidir. Kesişme koşulu: `yeniBaşlangıç < eskiBitiş && yeniBitiş > eskiBaşlangıç`.
   Ardışık randevular (10:00–10:30, sonra 10:30–11:00) serbesttir.
@@ -324,10 +363,14 @@ onun rolüyle çalışır. Tarayıcı oturum çerezi de geçerlidir.
 | GET | `/api/hizmetler/{id}` | herkese açık | Tek hizmet |
 | GET | `/api/veterinerler` | herkese açık | Veterinerler ve çalışma saatleri |
 | GET | `/api/veterinerler/{id}` | herkese açık | Tek veteriner |
+| GET | `/api/veterinerler/uygun?hizmetId=&tarih=` | herkese açık | Seçilen tarih ve hizmet için uygun hekimler ve saatleri |
+| GET | `/api/hayvanlar/{id}/asilar` | giriş yapmış | Hayvanın aşı geçmişi ve sonraki dozları |
 | GET | `/api/veterinerler/{id}/musait-saatler?hizmetId=&tarih=` | herkese açık | Seçilen gündeki boş saatler |
 | GET | `/api/randevular?durum=&baslangic=&bitis=` | giriş yapmış | Görebildiği randevular (filtreli) |
 | GET | `/api/randevular/{id}` | giriş yapmış | Tek randevu |
 | POST | `/api/randevular` | Admin, Üye | Randevu oluşturur |
+| PUT | `/api/randevular/{id}` | Admin, Üye | Randevuyu günceller |
+| DELETE | `/api/randevular/{id}` | Admin, Üye | Randevuyu siler |
 | PATCH | `/api/randevular/{id}/durum` | Admin, Veteriner | Onaylar / reddeder |
 | GET | `/api/raporlar/hizmetler` | Admin | Hizmet başına randevu sayıları ve onaylanan tutar |
 | GET | `/api/raporlar/veterinerler` | Admin | Veteriner başına dağılım, not sayısı, onay oranı |
@@ -340,6 +383,7 @@ onun rolüyle çalışır. Tarayıcı oturum çerezi de geçerlidir.
 |---|---|
 | 200 OK | Başarılı okuma / güncelleme |
 | 201 Created | Randevu oluşturuldu (`Location` başlığı yeni kaydın adresini verir) |
+| 204 No Content | Randevu silindi |
 | 400 Bad Request | Eksik ya da geçersiz veri, geçmiş tarih, mesai dışı saat |
 | 401 Unauthorized | Giriş yapılmamış ya da API anahtarı geçersiz (giriş sayfasına yönlendirme yapılmaz) |
 | 403 Forbidden | Giriş var ama rol yetersiz |
@@ -356,6 +400,47 @@ curl "http://localhost:5000/api/veterinerler/1/musait-saatler?hizmetId=1&tarih=2
 curl -X POST http://localhost:5000/api/randevular `
   -H "Authorization: Bearer vk_ANAHTARIN" -H "Content-Type: application/json" `
   -d '{ "hayvanId": 1, "veterinerId": 1, "hizmetId": 1, "baslangic": "2026-12-14T10:00" }'
+```
+
+**Örnek istek ve cevap**
+
+```http
+POST /api/randevular HTTP/1.1
+Host: localhost:5000
+Authorization: Bearer vk_ANAHTARIN
+Content-Type: application/json
+
+{ "hayvanId": 1, "veterinerId": 1, "hizmetId": 1, "baslangic": "2026-12-21T11:30" }
+```
+
+```http
+HTTP/1.1 201 Created
+Location: http://localhost:5000/api/randevular/1
+Content-Type: application/json; charset=utf-8
+
+{
+  "id": 1,
+  "baslangic": "2026-12-21T11:30:00",
+  "bitis": "2026-12-21T12:00:00",
+  "durum": "Bekliyor",
+  "hayvanId": 1,
+  "hayvanAdi": "Pamuk",
+  "veterinerId": 1,
+  "veterinerAdi": "Dr. Ayşe Yılmaz",
+  "hizmetId": 1,
+  "hizmetAdi": "Genel muayene",
+  "muayeneNotuVar": false,
+  "ucret": 400.0
+}
+```
+
+Aynı istek ikinci kez gönderilirse:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{ "hata": "Veterinerin bu saatte başka bir randevusu var." }
 ```
 
 **LINQ raporları** ([`RaporlarApiController`](src/VetKlinik.Web/Controllers/Api/RaporlarApiController.cs)):
@@ -377,6 +462,8 @@ sahibi kullanıcı adına, onun rolüyle çalışır. Rolü yetmeyen araçlar is
 | `hizmetleri_listele` | giriş yapmış | Hizmetler, süre ve fiyatlar |
 | `veterinerleri_listele` | giriş yapmış | Veterinerler ve çalışma saatleri |
 | `musait_saatleri_getir` | giriş yapmış | Veteriner, hizmet ve güne göre boş saatler |
+| `uygun_saatler` | giriş yapmış | Hizmet ve güne göre boş olan tüm hekimler ve saatleri |
+| `asi_takvimi` | giriş yapmış | Hayvanın geçmiş aşıları ve sonraki doz tarihleri (üye yalnızca kendi hayvanı) |
 | `hayvanlari_listele` | giriş yapmış | Kullanıcının görebildiği hayvanlar |
 | `randevulari_listele` | giriş yapmış | Kullanıcının görebildiği randevular (durum filtresiyle) |
 | `randevu_olustur` | Admin, Üye | Çakışma ve mesai kontrollü randevu oluşturur |
@@ -390,20 +477,27 @@ claude mcp list
 ```
 
 Ardından örneğin şunlar sorulabilir: "Hizmetleri listele", "Pazartesi Dr. Ayşe'nin boş saatleri neler?",
-"Karabaş için pazartesi 11:00'e genel muayene randevusu al".
+"Pamuk'un bir sonraki aşısı ne zaman?", "Pamuk için pazartesi 11:00'e genel muayene randevusu al".
+
+<!-- MCP istemcisinden çağrı ekran görüntüleri buraya eklenecek -->
+
 
 ## Ödev gereksinimleri karşılığı
 
 | Gereksinim | Karşılığı |
 |---|---|
-| Klinik, hizmet, veteriner, müsaitlik | `Klinik`, `Hizmet`, `Veteriner`, `MusaitlikSaati` + Hizmet/Veteriner CRUD sayfaları |
-| Sahip, hayvan, aşı, muayene notu | `Sahip`, `Hayvan`, `Asi`, `MuayeneNotu` + CRUD ve randevu detay sayfası |
-| Randevu sistemi, çakışma kontrolü, durumlar | `RandevuServisi`; Bekliyor / Onaylandı / Reddedildi |
+| Klinik çalışma saatleri ve hizmetler (süre, ücret) | `Klinik`, `Hizmet`; Klinik bilgileri sayfası, Hizmet CRUD |
+| Veteriner, uzmanlık, verebildiği hizmetler, müsaitlik | Veteriner CRUD, `VeterinerHizmet`, Çalışma saatleri CRUD |
+| Sahip, hayvan, aşı, muayene notu | Üyelik, Hayvan ve Aşı CRUD, randevu detayında muayene notu |
+| Randevu CRUD, çakışma kontrolü, onay mekanizması | `RandevuServisi`; ekleme, görüntüleme, düzenleme, silme; Bekliyor / Onaylandı / Reddedildi |
+| Randevuda hizmet, süre, ücret, hekim, hayvan, zaman | `Randevu` (`Ucret`, `Baslangic`, `Bitis`, ilişkiler) |
+| Admin paneli, üye kayıt sayfası | Yönetim paneli, "Kayıt ol" |
+| İstemci ve sunucu tarafı doğrulama | jQuery Validation + Data Annotations ve servis kuralları |
 | 3 rol (Admin, Veteriner, Üye) | Identity rolleri, `[Authorize(Roles=...)]`, görünürlük sorguları |
 | Admin hesabı (`ogrencino@sakarya.edu.tr` / `sau`) | `IdentitySeed` ile açılışta oluşturulur |
 | LINQ ile REST API, DTO | `Controllers/Api/`, `Dtos/`, rapor uç noktaları |
-| Doğru HTTP durum kodları | 200, 201, 400, 401, 403, 404, 409 (tablo yukarıda) |
-| MCP sunucusu (en az 3 araç, yetkili, aynı servis katmanı) | 7 araç, API anahtarı ve rol bazlı yetki, `IRandevuServisi` |
+| Doğru HTTP durum kodları | 200, 201, 204, 400, 401, 403, 404, 409 (tablo yukarıda) |
+| MCP sunucusu (en az 3 araç, en az biri yazan, yetkili, aynı servis katmanı) | 9 araç (2'si veri yazan), API anahtarı ve rol bazlı yetki, `IRandevuServisi` / `IAsiServisi` |
 | Migration ve seed verisi | `Migrations/`, `HasData` |
 | README raporu, ER diyagramı | Bu dosya |
 
